@@ -107,13 +107,13 @@ function CampusOSMock() {
           <div className="mt-2.5 space-y-2 rounded-xl border border-zinc-400/15 bg-space/80 p-2.5">
             <div className="flex items-baseline justify-between">
               <span className="text-[10px] text-muted">CS-304 · Cryptography</span>
-              <span className={`text-base font-bold ${pct >= 75 ? 'text-terminalGreen' : 'text-amber-300'}`}>
+              <span className={`text-base font-bold ${pct >= 75 ? 'text-terminalGreen' : 'text-orange-300'}`}>
                 {pct}%
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
               <div
-                className={`h-full transition-all ${pct >= 75 ? 'bg-terminalGreen' : 'bg-amber-400'}`}
+                className={`h-full transition-all ${pct >= 75 ? 'bg-terminalGreen' : 'bg-orange-400'}`}
                 style={{ width: `${Math.min(100, pct)}%` }}
               />
             </div>
@@ -369,7 +369,7 @@ function AfrazKolkataMock() {
         className="flex items-center justify-between rounded-lg border border-zinc-400/20 bg-space/90 px-2.5 py-2 text-[10px]"
       >
         <span className="text-muted">Offline local utility cache</span>
-        <span className={offlineMode ? 'text-terminalGreen' : 'text-amber-300'}>
+        <span className={offlineMode ? 'text-terminalGreen' : 'text-orange-300'}>
           {offlineMode ? 'ENABLED' : 'PAUSED'}
         </span>
       </button>

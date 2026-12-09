@@ -165,7 +165,7 @@ export default function GitReleaseLog({
   const socials = profileConfig?.socials ?? PROFILE_CONFIG.socials;
   const telemetryCards = [
     { key: 'github', href: socials.github, data: liveTelemetry.github, accent: 'text-terminalGreen' },
-    { key: 'leetcode', href: socials.leetcode, data: liveTelemetry.leetcode, accent: 'text-amber-300' },
+    { key: 'leetcode', href: socials.leetcode, data: liveTelemetry.leetcode, accent: 'text-orange-300' },
     { key: 'codeforces', href: socials.codeforces, data: liveTelemetry.codeforces, accent: 'text-electric' },
   ];
 

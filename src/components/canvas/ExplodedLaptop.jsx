@@ -10,10 +10,11 @@ gsap.registerPlugin(ScrollTrigger);
 const MODEL_URL = '/models/gaming-laptop-exploded.glb';
 
 function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
-  const metal = useMemo(() => new THREE.MeshStandardMaterial({ color: '#A8A29E', metalness: 0.76, roughness: 0.3 }), []);
-  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#E7E5E4', metalness: 0.7, roughness: 0.26 }), []);
-  const board = useMemo(() => new THREE.MeshStandardMaterial({ color: '#29231A', metalness: 0.5, roughness: 0.44 }), []);
-  const neutralAccent = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F4C95D', emissive: '#A66A16', emissiveIntensity: 0.65, metalness: 0.62, roughness: 0.22 }), []);
+  const metal = useMemo(() => new THREE.MeshStandardMaterial({ color: '#161616', metalness: 0.42, roughness: 0.36 }), []);
+  const frameEdge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#303030', metalness: 0.45, roughness: 0.34 }), []);
+  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#D4D4D8', metalness: 0.68, roughness: 0.28 }), []);
+  const board = useMemo(() => new THREE.MeshStandardMaterial({ color: '#242424', metalness: 0.5, roughness: 0.44 }), []);
+  const goldHardware = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F4C95D', emissive: '#8A5B16', emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.24 }), []);
   const copper = useMemo(() => new THREE.MeshStandardMaterial({ color: '#D6A84F', metalness: 0.82, roughness: 0.24 }), []);
   const keycap = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', metalness: 0.32, roughness: 0.38 }), []);
   const rgbKeyMaterials = useMemo(() => ['#F43F5E', '#FB923C', '#FACC15', '#22C55E', '#14B8A6'].map((color) => new THREE.MeshStandardMaterial({ color: '#252525', emissive: color, emissiveIntensity: 0.5, metalness: 0.3, roughness: 0.38 })), []);
@@ -23,7 +24,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
     <group ref={groupRef} rotation={[0.25, -0.34, 0]} position={[0, -0.55, 0]}>
       <group name="Keyboard_Deck" {...groupAt('Keyboard_Deck', [0, 0, 0])}>
         <RoundedBox args={[4.6, 0.2, 3.05]} radius={0.12} smoothness={4} material={metal} castShadow receiveShadow />
-        <mesh position={[0, -0.12, 0]} material={edge}>
+        <mesh position={[0, -0.12, 0]} material={frameEdge}>
           <boxGeometry args={[4.35, 0.08, 2.78]} />
         </mesh>
         {Array.from({ length: 5 }, (_, row) => Array.from({ length: 14 }, (_, col) => (
@@ -35,7 +36,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
           </mesh>
         )))}
         <RoundedBox args={[1.16, 0.025, 0.58]} radius={0.055} smoothness={3} position={[0.95, 0.125, 0.95]} material={edge} />
-        <mesh position={[0, 0.115, -1.16]} material={neutralAccent}><boxGeometry args={[4.3, 0.018, 0.025]} /></mesh>
+        <mesh position={[0, 0.115, -1.16]} material={edge}><boxGeometry args={[4.3, 0.018, 0.025]} /></mesh>
       </group>
 
       <group ref={lidRef} name="Lid_Hinge" position={[0, 0.05, -1.46]}>
@@ -45,39 +46,39 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
             <planeGeometry args={[4.25, 2.54]} />
             <meshStandardMaterial color="#000000" emissive="#111111" emissiveIntensity={0.35} metalness={0.1} roughness={0.2} />
           </mesh>
-          <mesh position={[0, 2.62, 0.058]} material={neutralAccent}><sphereGeometry args={[0.035, 12, 12]} /></mesh>
+          <mesh position={[0, 2.62, 0.058]} material={edge}><sphereGeometry args={[0.035, 12, 12]} /></mesh>
           <mesh position={[0, 2.56, 0.058]} material={edge}><boxGeometry args={[0.2, 0.025, 0.012]} /></mesh>
           <mesh position={[0, 2.76, 0.05]} material={edge}><boxGeometry args={[1.2, 0.018, 0.015]} /></mesh>
         </group>
       </group>
 
       <group name="Bottom_Chassis" {...groupAt('Bottom_Chassis', [0, -0.32, 0.05])}>
-        <RoundedBox args={[4.48, 0.12, 2.92]} radius={0.1} smoothness={4} material={edge} />
+        <RoundedBox args={[4.48, 0.12, 2.92]} radius={0.1} smoothness={4} material={metal} />
         {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[-1.5 + i * 0.27, -0.386, 1.17]} material={metal}><boxGeometry args={[0.14, 0.012, 0.28]} /></mesh>)}
       </group>
 
       <group name="Motherboard_Core" {...groupAt('Motherboard_Core', [0, -0.12, 0.05])}>
         <RoundedBox args={[3.58, 0.075, 2.18]} radius={0.08} smoothness={3} material={board} />
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-1.42 + i * 0.35, 0.042, 0.02]} material={copper}><boxGeometry args={[0.035, 0.012, 1.62 - (i % 3) * 0.28]} /></mesh>)}
-        <RoundedBox args={[0.55, 0.07, 0.55]} radius={0.04} smoothness={2} position={[-0.05, 0.07, -0.12]} material={neutralAccent} />
+        <RoundedBox args={[0.55, 0.07, 0.55]} radius={0.04} smoothness={2} position={[-0.05, 0.07, -0.12]} material={goldHardware} />
       </group>
 
       <group name="GPU_RTX_4050" {...groupAt('GPU_RTX_4050', [-1.15, 0.19, 0.35])}>
         <RoundedBox args={[1.55, 0.24, 0.78]} radius={0.09} smoothness={3} material={metal} castShadow />
-        <mesh position={[0, 0.13, 0]} material={neutralAccent}><boxGeometry args={[1.25, 0.035, 0.08]} /></mesh>
+        <mesh position={[0, 0.13, 0]} material={goldHardware}><boxGeometry args={[1.25, 0.035, 0.08]} /></mesh>
         {[-0.42, 0.42].map((x) => <mesh key={x} position={[x, 0.15, 0.04]} rotation={[Math.PI / 2, 0, 0]} material={edge}><cylinderGeometry args={[0.19, 0.19, 0.08, 24]} /></mesh>)}
       </group>
 
       <group name="CPU_Chip" {...groupAt('CPU_Chip', [0.05, 0.25, -0.2])}>
         <mesh material={copper}><boxGeometry args={[0.72, 0.13, 0.72]} /></mesh>
         <RoundedBox args={[0.54, 0.12, 0.54]} radius={0.05} smoothness={3} position={[0, 0.1, 0]} material={edge} />
-        <mesh position={[0, 0.168, 0]} material={neutralAccent}><boxGeometry args={[0.33, 0.018, 0.33]} /></mesh>
+        <mesh position={[0, 0.168, 0]} material={goldHardware}><boxGeometry args={[0.33, 0.018, 0.33]} /></mesh>
       </group>
 
       <group name="RAM_Modules" {...groupAt('RAM_Modules', [1.18, 0.21, -0.32])}>
         {[-0.19, 0.19].map((z) => <group key={z} position={[0, 0, z]}>
           <RoundedBox args={[1.25, 0.1, 0.15]} radius={0.035} smoothness={2} material={edge} />
-          <mesh position={[0, 0.055, 0]} material={neutralAccent}><boxGeometry args={[0.92, 0.022, 0.08]} /></mesh>
+          <mesh position={[0, 0.055, 0]} material={goldHardware}><boxGeometry args={[0.92, 0.022, 0.08]} /></mesh>
         </group>)}
       </group>
 
@@ -93,7 +94,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         {[-0.65, 0, 0.65].map((x) => <mesh key={x} position={[x, 0, 0]} rotation={[0, 0, Math.PI / 2]} material={copper}><cylinderGeometry args={[0.055, 0.055, 1.85, 14]} /></mesh>)}
         {[-1.25, 1.25].map((x) => <group key={x} position={[x, -0.015, 0]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} material={metal}><cylinderGeometry args={[0.48, 0.48, 0.16, 32]} /></mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={neutralAccent}><torusGeometry args={[0.37, 0.025, 8, 32]} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={goldHardware}><torusGeometry args={[0.37, 0.025, 8, 32]} /></mesh>
           <mesh rotation={[Math.PI / 2, 0, 0]} material={edge}><cylinderGeometry args={[0.08, 0.08, 0.18, 20]} /></mesh>
         </group>)}
       </group>
@@ -178,7 +179,7 @@ export default function ExplodedLaptop({ partRefs }) {
     root.current.position.x = THREE.MathUtils.damp(root.current.position.x, p > 0.6 ? 0 : 0, 4, delta);
     root.current.position.y = THREE.MathUtils.damp(root.current.position.y, -0.55 - zoom * 1.33, 3, delta);
     root.current.position.z = THREE.MathUtils.damp(root.current.position.z, zoom * 2, 3, delta);
-    root.current.scale.setScalar(1.32 + zoom * 0.4);
+    root.current.scale.setScalar(1 + zoom * 0.34);
     root.current.traverse((node) => {
       if (!node.isMesh || node.name === 'Screen_Plane') return;
       let ancestor = node;

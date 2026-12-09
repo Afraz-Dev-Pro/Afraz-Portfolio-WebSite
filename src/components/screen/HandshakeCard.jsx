@@ -207,7 +207,7 @@ export default function HandshakeCard({
                       {config.email}
                     </a>
                   ) : (
-                    <span className="truncate text-amber-300">
+                    <span className="truncate text-orange-300">
                       Configure PROFILE_CONFIG.email in portfolioData.js
                     </span>
                   )}
@@ -321,7 +321,7 @@ export default function HandshakeCard({
                 <KeyRound className="h-3.5 w-3.5" />
                 DISPATCH PAYLOAD // WEB3FORMS
               </span>
-              <span className={web3KeyConfigured ? 'text-terminalGreen' : 'text-amber-300'}>
+              <span className={web3KeyConfigured ? 'text-terminalGreen' : 'text-orange-300'}>
                 {web3KeyConfigured ? 'KEY READY' : 'KEY PENDING'}
               </span>
             </div>
@@ -329,9 +329,9 @@ export default function HandshakeCard({
             {!web3KeyConfigured && (
               <div
                 role="alert"
-                className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 p-2.5 text-[10px] leading-relaxed text-amber-200"
+                className="mt-2.5 flex items-start gap-2 rounded-lg border border-orange-400/40 bg-orange-400/10 p-2.5 text-[10px] leading-relaxed text-orange-200"
               >
-                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-300" />
                 <span>
                   Configuration required: set{' '}
                   <code className="text-ink">PROFILE_CONFIG.web3formsAccessKey</code> in{' '}
