@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        space: '#000000', terminal: '#000000', electric: '#E2E8F0',
+        space: '#000000', terminal: '#000000', electric: '#F4C95D',
         terminalGreen: '#22C55E', ink: '#E2E8F0', muted: '#94A3B8',
       },
       fontFamily: {

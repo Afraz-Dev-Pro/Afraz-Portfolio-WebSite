@@ -32,13 +32,13 @@ Phases 1–10 are implemented. Blender MCP was not available, so the procedural 
 |---|---|
 | `space` | `#000000` |
 | `terminal` | `#000000` |
-| `electric` | `#E2E8F0` |
+| `electric` | `#F4C95D` |
 | `terminalGreen` | `#22C55E` |
 | `ink` | `#E2E8F0` |
 | Mono font | JetBrains Mono |
 | Sans font | Inter |
 
-Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalGreen`, `text-ink`, `font-mono`, and `font-sans`. The visual palette is pure black with neutral grayscale accents and terminal green; avoid blue and purple hues.
+Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalGreen`, `text-ink`, `font-mono`, and `font-sans`. The visual palette uses pure black, silver, warm gold, terminal green, and a subtle warm RGB keyboard glow; avoid blue and purple hues.
 
 ## Links and project media
 

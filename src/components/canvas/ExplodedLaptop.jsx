@@ -10,12 +10,13 @@ gsap.registerPlugin(ScrollTrigger);
 const MODEL_URL = '/models/gaming-laptop-exploded.glb';
 
 function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
-  const metal = useMemo(() => new THREE.MeshStandardMaterial({ color: '#171717', metalness: 0.84, roughness: 0.28 }), []);
-  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#333333', metalness: 0.78, roughness: 0.32 }), []);
-  const board = useMemo(() => new THREE.MeshStandardMaterial({ color: '#080808', metalness: 0.62, roughness: 0.44 }), []);
-  const neutralAccent = useMemo(() => new THREE.MeshStandardMaterial({ color: '#E5E5E5', emissive: '#777777', emissiveIntensity: 0.7, metalness: 0.52, roughness: 0.24 }), []);
-  const copper = useMemo(() => new THREE.MeshStandardMaterial({ color: '#bc7043', metalness: 0.83, roughness: 0.24 }), []);
-  const keycap = useMemo(() => new THREE.MeshStandardMaterial({ color: '#262626', metalness: 0.45, roughness: 0.42, emissive: '#555555', emissiveIntensity: 0.12 }), []);
+  const metal = useMemo(() => new THREE.MeshStandardMaterial({ color: '#A8A29E', metalness: 0.76, roughness: 0.3 }), []);
+  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#E7E5E4', metalness: 0.7, roughness: 0.26 }), []);
+  const board = useMemo(() => new THREE.MeshStandardMaterial({ color: '#29231A', metalness: 0.5, roughness: 0.44 }), []);
+  const neutralAccent = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F4C95D', emissive: '#A66A16', emissiveIntensity: 0.65, metalness: 0.62, roughness: 0.22 }), []);
+  const copper = useMemo(() => new THREE.MeshStandardMaterial({ color: '#D6A84F', metalness: 0.82, roughness: 0.24 }), []);
+  const keycap = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', metalness: 0.32, roughness: 0.38 }), []);
+  const rgbKeyMaterials = useMemo(() => ['#F43F5E', '#FB923C', '#FACC15', '#22C55E', '#14B8A6'].map((color) => new THREE.MeshStandardMaterial({ color: '#252525', emissive: color, emissiveIntensity: 0.5, metalness: 0.3, roughness: 0.38 })), []);
   const groupAt = (name, position, rotation = [0, 0, 0]) => ({ name, position, rotation, ref: (node) => { if (node) partRefs.current[name] = node; } });
 
   return (
@@ -28,6 +29,9 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         {Array.from({ length: 5 }, (_, row) => Array.from({ length: 14 }, (_, col) => (
           <mesh key={`${row}-${col}`} position={[-1.82 + col * 0.28, 0.13, -0.76 + row * 0.29]} material={keycap} castShadow>
             <boxGeometry args={[0.21, 0.055, 0.19]} />
+            <mesh position={[0, 0.038, 0]} material={rgbKeyMaterials[Math.floor((col / 14) * rgbKeyMaterials.length)]}>
+              <boxGeometry args={[0.17, 0.02, 0.15]} />
+            </mesh>
           </mesh>
         )))}
         <RoundedBox args={[1.16, 0.025, 0.58]} radius={0.055} smoothness={3} position={[0.95, 0.125, 0.95]} material={edge} />
@@ -174,7 +178,7 @@ export default function ExplodedLaptop({ partRefs }) {
     root.current.position.x = THREE.MathUtils.damp(root.current.position.x, p > 0.6 ? 0 : 0, 4, delta);
     root.current.position.y = THREE.MathUtils.damp(root.current.position.y, -0.55 - zoom * 1.33, 3, delta);
     root.current.position.z = THREE.MathUtils.damp(root.current.position.z, zoom * 2, 3, delta);
-    root.current.scale.setScalar(1 + zoom * 0.34);
+    root.current.scale.setScalar(1.32 + zoom * 0.4);
     root.current.traverse((node) => {
       if (!node.isMesh || node.name === 'Screen_Plane') return;
       let ancestor = node;
