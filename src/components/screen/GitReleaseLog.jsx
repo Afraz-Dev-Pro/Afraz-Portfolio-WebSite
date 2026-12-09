@@ -1,0 +1,323 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, GitBranch, GitCommit, ShieldCheck, Terminal } from 'lucide-react';
+import { useScrollContext } from '../../context/ScrollContext.jsx';
+import {
+  PROFILE_CONFIG,
+  projects as defaultProjects,
+  telemetryFallback,
+} from '../../data/portfolioData.js';
+
+const RELEASE_META = {
+  'story-drafting': {
+    hash: '9f4a21c',
+    label: 'HEAD -> main',
+    branchRail: '*',
+    tone: 'green',
+  },
+  campusos: {
+    hash: '7c3e10b',
+    label: 'v2.4-release',
+    branchRail: '*',
+    tone: 'cyan',
+  },
+  afraga: {
+    hash: '5b8d42a',
+    label: 'v1.8-fork',
+    branchRail: '|\\',
+    tone: 'purple',
+  },
+  'cyber-linux-lab': {
+    hash: '3e1f90d',
+    label: 'sec-audit-verified',
+    branchRail: '| *',
+    tone: 'green',
+  },
+  'afraz-kolkata': {
+    hash: '1a0c44e',
+    label: 'v1.0-init',
+    branchRail: '*',
+    tone: 'slate',
+  },
+};
+
+const ALLOWED_PROJECT_IDS = new Set(Object.keys(RELEASE_META));
+
+function extractHandle(url, pattern) {
+  if (!url) return null;
+  const match = url.match(pattern);
+  return match?.[1] ?? null;
+}
+
+function getLabelClasses(tone) {
+  switch (tone) {
+    case 'green':
+      return 'border-terminalGreen/50 bg-terminalGreen/15 text-terminalGreen';
+    case 'cyan':
+      return 'border-electric/50 bg-electric/15 text-electric';
+    case 'purple':
+      return 'border-indigo-400/50 bg-indigo-400/15 text-indigo-300';
+    default:
+      return 'border-slate-400/35 bg-slate-400/10 text-ink';
+  }
+}
+
+/**
+ * Git release log and developer telemetry for the 75%–85% scroll act.
+ */
+export default function GitReleaseLog({
+  progress: progressProp,
+  projects: projectsProp = defaultProjects,
+  telemetry: telemetryProp = telemetryFallback,
+  profileConfig = PROFILE_CONFIG,
+}) {
+  const context = useScrollContext();
+  const progress = progressProp ?? context.progress;
+  const isTelemetryAct = progress >= 0.75 && progress < 0.85;
+
+  const visibleProjects = useMemo(
+    () => (projectsProp ?? defaultProjects).filter((project) => ALLOWED_PROJECT_IDS.has(project.id)).slice(0, 5),
+    [projectsProp],
+  );
+
+  const [selectedId, setSelectedId] = useState(visibleProjects[0]?.id ?? 'story-drafting');
+  const [liveTelemetry, setLiveTelemetry] = useState(() => ({
+    github: { ...telemetryProp.github, live: false },
+    leetcode: { ...telemetryProp.leetcode, live: false },
+    codeforces: { ...telemetryProp.codeforces, live: false },
+  }));
+
+  useEffect(() => {
+    setLiveTelemetry({
+      github: { ...telemetryProp.github, live: false },
+      leetcode: { ...telemetryProp.leetcode, live: false },
+      codeforces: { ...telemetryProp.codeforces, live: false },
+    });
+  }, [telemetryProp]);
+
+  useEffect(() => {
+    if (!isTelemetryAct) return undefined;
+
+    const controller = new AbortController();
+    const githubHandle = extractHandle(profileConfig?.socials?.github, /github\.com\/([^/?#]+)/i);
+    const codeforcesHandle = extractHandle(
+      profileConfig?.socials?.codeforces,
+      /codeforces\.com\/profile\/([^/?#]+)/i,
+    );
+
+    async function refreshGithub() {
+      if (!githubHandle) return;
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(githubHandle)}`, {
+          signal: controller.signal,
+          headers: { Accept: 'application/vnd.github+json' },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data?.public_repos !== 'number') return;
+        setLiveTelemetry((prev) => ({
+          ...prev,
+          github: {
+            label: telemetryProp.github.label,
+            value: `${data.public_repos} public repositories`,
+            detail:
+              typeof data.followers === 'number'
+                ? `@${data.login} · ${data.followers} followers`
+                : `@${data.login}`,
+            live: true,
+          },
+        }));
+      } catch {
+        // Silent fallback to portfolioData.js telemetryFallback on network error or rate limit
+      }
+    }
+
+    async function refreshCodeforces() {
+      if (!codeforcesHandle) return;
+      try {
+        const res = await fetch(
+          `https://codeforces.com/api/user.info?handles=${encodeURIComponent(codeforcesHandle)}`,
+          { signal: controller.signal },
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        const user = data?.status === 'OK' && Array.isArray(data?.result) ? data.result[0] : null;
+        if (!user) return;
+        setLiveTelemetry((prev) => ({
+          ...prev,
+          codeforces: {
+            label: telemetryProp.codeforces.label,
+            value: typeof user.rating === 'number' ? `Rating ${user.rating}` : telemetryProp.codeforces.value,
+            detail: user.rank ? `${user.rank} · ${user.handle}` : `@${user.handle}`,
+            live: true,
+          },
+        }));
+      } catch {
+        // Silent fallback to portfolioData.js telemetryFallback on network error or rate limit
+      }
+    }
+
+    refreshGithub();
+    refreshCodeforces();
+
+    return () => controller.abort();
+  }, [isTelemetryAct, profileConfig, telemetryProp]);
+
+  if (progress < 0.75 || progress >= 0.85) return null;
+
+  const socials = profileConfig?.socials ?? PROFILE_CONFIG.socials;
+  const telemetryCards = [
+    { key: 'github', href: socials.github, data: liveTelemetry.github, accent: 'text-terminalGreen' },
+    { key: 'leetcode', href: socials.leetcode, data: liveTelemetry.leetcode, accent: 'text-amber-300' },
+    { key: 'codeforces', href: socials.codeforces, data: liveTelemetry.codeforces, accent: 'text-electric' },
+  ];
+
+  const activeCommitIndex = Math.min(
+    visibleProjects.length - 1,
+    Math.max(0, Math.floor(((progress - 0.75) / 0.1) * visibleProjects.length)),
+  );
+
+  return (
+    <div
+      aria-label="Git release log and telemetry"
+      className="flex h-full w-full flex-col overflow-hidden bg-terminal font-mono text-ink"
+    >
+      {/* Terminal command bar */}
+      <div className="flex items-center justify-between border-b border-slate-400/15 bg-space/80 px-4 py-2 text-[11px] sm:px-6">
+        <div className="flex items-center gap-2 text-ink">
+          <GitBranch className="h-3.5 w-3.5 text-terminalGreen" />
+          <span>git log --graph --decorate --oneline</span>
+        </div>
+        <span className="hidden text-[10px] tracking-[0.12em] text-muted sm:inline">
+          5 VERIFIED RELEASES
+        </span>
+      </div>
+
+      {/* Main split view */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1.65fr_1fr] lg:gap-5">
+        {/* Git graph log column */}
+        <div className="flex flex-col justify-between space-y-1.5">
+          {visibleProjects.map((project, index) => {
+            const meta = RELEASE_META[project.id];
+            const isSelected = selectedId === project.id;
+            const isScrollFocused = index === activeCommitIndex;
+
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => setSelectedId(project.id)}
+                className={`group flex w-full items-stretch gap-2.5 rounded-lg border px-2.5 py-2 text-left transition ${
+                  isSelected
+                    ? 'border-electric/50 bg-electric/10'
+                    : isScrollFocused
+                      ? 'border-slate-400/30 bg-space/75'
+                      : 'border-slate-400/10 bg-space/45 hover:border-slate-400/30 hover:bg-space/70'
+                }`}
+              >
+                {/* Graph rail */}
+                <div className="flex w-7 shrink-0 flex-col items-center pt-0.5 text-[11px] leading-none">
+                  <span
+                    className={`font-semibold ${
+                      meta.tone === 'green'
+                        ? 'text-terminalGreen'
+                        : meta.tone === 'cyan'
+                          ? 'text-electric'
+                          : 'text-indigo-300'
+                    }`}
+                  >
+                    {meta.branchRail}
+                  </span>
+                  {index < visibleProjects.length - 1 && (
+                    <span className="mt-1 h-full w-px bg-slate-600/70" aria-hidden="true" />
+                  )}
+                </div>
+
+                {/* Commit body */}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px]">
+                    <span className="text-muted">{meta.hash}</span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-medium ${getLabelClasses(meta.tone)}`}
+                    >
+                      <GitCommit className="h-2.5 w-2.5" />
+                      ({meta.label})
+                    </span>
+                    <span className="rounded border border-slate-400/20 bg-terminal px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-muted">
+                      {project.kind}
+                    </span>
+                  </div>
+
+                  <div className="mt-1 font-sans text-xs font-semibold text-ink sm:text-sm">
+                    {project.title}
+                  </div>
+
+                  <p className="mt-0.5 line-clamp-2 font-sans text-[11px] leading-snug text-muted">
+                    {project.description}
+                  </p>
+
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {project.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded bg-slate-800/80 px-1.5 py-0.5 text-[9px] text-ink/85"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Telemetry cards column */}
+        <aside className="flex flex-col justify-between gap-2.5 border-t border-slate-400/15 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
+          <div>
+            <div className="mb-2 flex items-center justify-between text-[10px] tracking-[0.14em] text-muted">
+              <span className="flex items-center gap-1.5">
+                <Terminal className="h-3 w-3 text-electric" />
+                TELEMETRY NODES
+              </span>
+              <span className="flex items-center gap-1 text-terminalGreen">
+                <ShieldCheck className="h-3 w-3" />
+                VERIFIED
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {telemetryCards.map(({ key, href, data, accent }) => (
+                <a
+                  key={key}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block rounded-lg border border-slate-400/20 bg-space/75 p-3 transition hover:border-electric/50 hover:bg-space"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`text-[11px] font-medium uppercase tracking-wider ${accent}`}>
+                      {data.label}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[9px] text-muted">
+                      {data.live ? 'LIVE' : 'FALLBACK'}
+                      <ArrowUpRight className="h-3 w-3 text-electric" />
+                    </span>
+                  </div>
+                  <div className="mt-1.5 font-sans text-sm font-semibold text-ink">
+                    {data.value}
+                  </div>
+                  <div className="mt-0.5 text-[10px] text-muted">{data.detail}</div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-slate-400/15 bg-space/50 p-2.5 text-[10px] leading-relaxed text-muted">
+            <span className="text-electric">note:</span> LeetCode browser GraphQL is intentionally
+            disabled (CORS); GitHub REST &amp; Codeforces refresh silently with automatic fallback.
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
