@@ -59,9 +59,16 @@ export const projects = [
     stack: ['Deloitte Cyber Job Simulation', 'MasterCard Cybersecurity Job Simulation', 'OverTheWire: Bandit'],
     description: 'Cyber job simulations and Linux CLI wargames.',
     screenshot: null,
+    credentials: [
+      { id: 'walmart', title: 'Walmart Completion Certificate', issuer: 'Walmart · Forage', type: 'CERTIFICATE', summary: 'View the Forage completion certificate.', credentialUrl: 'https://www.theforage.com/completion-certificates/prBZoAihniNijyD6d/oX6f9BbCL9kJDJzfg_prBZoAihniNijyD6d_6af843c9291935b560d76a33_1794722735103_completion_certificate.pdf', accent: '#86EFAC' },
+      { id: 'mastercard-cyber', title: 'Mastercard Cybersecurity Job Simulation', issuer: 'Mastercard · Forage', type: 'CERTIFICATE', summary: 'View the Forage completion certificate.', credentialUrl: 'https://www.theforage.com/completion-certificates/mfxGwGDp6WkQmtmTf/vcKAB5yYAgvemepGQ_mfxGwGDp6WkQmtmTf_6af843c9291935b560d76a33_1794681119044_completion_certificate.pdf', accent: '#FCA5A5' },
+      { id: 'deloitte-cyber', title: 'Deloitte Cyber Job Simulation', issuer: 'Deloitte · Forage', type: 'CERTIFICATE', summary: 'View the Forage completion certificate.', credentialUrl: 'https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_6af843c9291935b560d76a33_1794656517169_completion_certificate.pdf', accent: '#86EFAC' },
+      { id: 'overthewire-bandit', title: 'OverTheWire: Bandit', issuer: 'OverTheWire', type: 'LINUX WARGAME', summary: 'Linux CLI practice through progressive levels.', programUrl: 'https://overthewire.org/wargames/bandit/', credentialUrl: null, accent: '#FDBA74' },
+    ],
     links: [
-      { label: 'Deloitte Cyber Simulation', url: 'https://www.theforage.com/simulations/deloitte-au/cyber-c1e3' },
-      { label: 'Mastercard Cybersecurity Simulation', url: 'https://www.theforage.com/simulations/mastercard/cybersecurity-t8ye' },
+      { label: 'Walmart Certificate', url: 'https://www.theforage.com/completion-certificates/prBZoAihniNijyD6d/oX6f9BbCL9kJDJzfg_prBZoAihniNijyD6d_6af843c9291935b560d76a33_1794722735103_completion_certificate.pdf' },
+      { label: 'Mastercard Certificate', url: 'https://www.theforage.com/completion-certificates/mfxGwGDp6WkQmtmTf/vcKAB5yYAgvemepGQ_mfxGwGDp6WkQmtmTf_6af843c9291935b560d76a33_1794681119044_completion_certificate.pdf' },
+      { label: 'Deloitte Certificate', url: 'https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/E9pA6qsdbeyEkp3ti_9PBTqmSxAf6zZTseP_6af843c9291935b560d76a33_1794656517169_completion_certificate.pdf' },
       { label: 'OverTheWire: Bandit', url: 'https://overthewire.org/wargames/bandit/' },
     ],
   },
@@ -97,14 +104,14 @@ export const terminalBootLines = [
 ];
 
 export const hardwareNodes = [
-  { id: 'GPU_RTX_4050', label: 'GPU / RTX 4050', spec: 'Graphics · CUDA compute', position: [-1.4, 0.2, 0.48], color: '#E2E8F0' },
-  { id: 'CPU_Chip', label: 'CPU', spec: 'Compute · Systems design', position: [0.15, 0.28, 0.44], color: '#CBD5E1' },
+  { id: 'GPU_RTX_4050', label: 'GPU / RTX 4050', spec: 'Graphics · CUDA compute', position: [-1.4, 0.2, 0.48], color: '#FB7185' },
+  { id: 'CPU_Chip', label: 'CPU', spec: 'Compute · Systems design', position: [0.15, 0.28, 0.44], color: '#F4C95D' },
   { id: 'Motherboard_Core', label: 'Security Enclave', spec: 'Secure core · Linux', position: [0.05, 0.05, -0.12], color: '#22C55E' },
-  { id: 'NVMe_Drives', label: 'NVMe Storage', spec: 'Persistence · Data', position: [1.18, 0.31, 0.28], color: '#E2E8F0' },
+  { id: 'NVMe_Drives', label: 'NVMe Storage', spec: 'Persistence · Data', position: [1.18, 0.31, 0.28], color: '#FB923C' },
 ];
 
 export const telemetryFallback = {
-  github: { label: 'GitHub contributions', value: 'Building in public', detail: 'Connect profile handle to refresh' },
+  github: { label: 'GitHub contributions', value: 'Loading all-time total…', detail: 'Contribution graph total' },
   leetcode: { label: 'LeetCode', value: 'Practice in progress', detail: 'Live query disabled; browser CORS' },
   codeforces: { label: 'Codeforces', value: 'Competitive programming', detail: 'Profile stats can refresh silently' },
 };

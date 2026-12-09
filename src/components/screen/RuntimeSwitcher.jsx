@@ -619,7 +619,7 @@ export default function RuntimeSwitcher({
         <img
           src={images[screenshotIndex % images.length]}
           alt={`${project.title} app screen ${screenshotIndex + 1}`}
-          className="h-full w-full bg-black object-contain"
+          className="h-full w-full bg-black object-cover object-center"
         />
       );
     }
@@ -739,7 +739,7 @@ export default function RuntimeSwitcher({
 
             {/* Right interactive phone bezel */}
             <div className="flex h-full min-h-0 flex-col items-center justify-center gap-2">
-              <div className="relative h-[min(72vh,620px)] max-h-full max-w-full aspect-[0.64] w-auto overflow-hidden rounded-[30px] border-[3px] border-zinc-500/45 bg-black p-1.5 shadow-[0_0_30px_rgba(255,255,255,0.08)]">
+              <div className="relative h-[min(72vh,620px)] max-h-full max-w-full aspect-[0.48] w-auto overflow-hidden rounded-[30px] border-[3px] border-zinc-500/45 bg-black p-1.5 shadow-[0_0_30px_rgba(255,255,255,0.08)]">
                 <div className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-zinc-700" aria-hidden="true" />
                 <div className="h-[calc(100%-10px)] w-full overflow-hidden rounded-[18px] border border-zinc-400/15">
                   {renderAndroidMock(currentAndroid)}

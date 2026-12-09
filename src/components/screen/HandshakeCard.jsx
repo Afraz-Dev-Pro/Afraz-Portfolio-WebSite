@@ -108,8 +108,18 @@ export default function HandshakeCard({
       return;
     }
 
+    const honeypot = event.currentTarget.elements.namedItem('botcheck');
+    if (honeypot?.value) return;
+
+    const emailInput = event.currentTarget.elements.namedItem('email');
+    if (emailInput && !emailInput.validity.valid) {
+      setSubmitStatus('error');
+      setSubmitMessage('Enter a valid email address so Afraz can reply.');
+      return;
+    }
+
     setSubmitStatus('submitting');
-    setSubmitMessage('Transmitting encrypted payload via Web3Forms...');
+    setSubmitMessage('Sending your message…');
 
     try {
       const response = await fetch(WEB3FORMS_ENDPOINT, {
@@ -123,6 +133,7 @@ export default function HandshakeCard({
           name: trimmedName,
           email: trimmedEmail,
           message: trimmedMessage,
+          botcheck: '',
           subject: `Portfolio Handshake — ${config.name}`,
         }),
       });
@@ -208,7 +219,7 @@ export default function HandshakeCard({
                     </a>
                   ) : (
                     <span className="truncate text-orange-300">
-                      Configure PROFILE_CONFIG.email in portfolioData.js
+                      Email address not configured yet
                     </span>
                   )}
                 </div>
@@ -319,7 +330,7 @@ export default function HandshakeCard({
             <div className="flex items-center justify-between text-[10px] tracking-[0.14em] text-electric">
               <span className="flex items-center gap-1.5">
                 <KeyRound className="h-3.5 w-3.5" />
-                DISPATCH PAYLOAD // WEB3FORMS
+                CONTACT MESSAGE // SEND TO EMAIL
               </span>
               <span className={web3KeyConfigured ? 'text-terminalGreen' : 'text-orange-300'}>
                 {web3KeyConfigured ? 'KEY READY' : 'KEY PENDING'}
@@ -333,15 +344,18 @@ export default function HandshakeCard({
               >
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-orange-300" />
                 <span>
-                  Configuration required: set{' '}
+                  This contact form uses Web3Forms to forward messages to the inbox linked to its access key. Create a free key at web3forms.com and add it to{' '}
                   <code className="text-ink">PROFILE_CONFIG.web3formsAccessKey</code> in{' '}
-                  <code className="text-ink">src/data/portfolioData.js</code> to enable free
-                  Web3Forms submissions. Submission is disabled until configured.
+                  <code className="text-ink">src/data/portfolioData.js</code> to turn sending on.
                 </span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="mt-3 space-y-2.5" noValidate>
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="handshake-botcheck">Leave this field empty</label>
+                <input id="handshake-botcheck" name="botcheck" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
               <div>
                 <label htmlFor="handshake-name" className="block text-[10px] text-muted">
                   SENDER_NAME

@@ -19,9 +19,9 @@ Phases 1–10 are implemented. Blender MCP was not available, so the procedural 
 - `src/components/canvas/HardwareHotspots.jsx` — hardware callout pins anchored to their named assembly objects, with hover pull-forward and specs.
 - `src/components/screen/ScreenDisplay.jsx` — crisp fixed 2D overlay bezel, crossfading at 58–60%; mounts BootTerminal, GitReleaseLog, RuntimeSwitcher, HandshakeCard, and InteractivePrompt from 60%–100% with transitions.
 - `src/components/screen/BootTerminal.jsx` — implemented for 60%–75% scroll; progressively reveals `terminalBootLines` with clickable `PROFILE_CONFIG.socials` links and exact color tokens.
-- `src/components/screen/GitReleaseLog.jsx` — implemented for 75%–85% scroll; `git log --graph` view for the 5 projects with release tags (`HEAD -> main`, `v2.4-release`, `v1.8-fork`, `sec-audit-verified`, `v1.0-init`) and GitHub/LeetCode/Codeforces telemetry cards with fallback + silent GitHub REST / Codeforces `user.info` refresh.
-- `src/components/screen/RuntimeSwitcher.jsx` — implemented for 85%–94% scroll; `android-runtime.service` phone-preview carousel (CampusOS Bunk Meter & BigDecimal UPI Split, Afraga dark manga grid & floating glass dock, Afraz Kolkata APK feature view) and `web-deployments.service` starry opening-book preview for the Story-Drafting Platform. Runtime tab selection is controlled by `ScreenDisplay` and animates on change.
-- `src/components/screen/HandshakeCard.jsx` — implemented for 94%–100% scroll; SSH/PGP-inspired encrypted handshake contact card (`ESTABLISHING SECURE CHANNEL WITH AFRAZ AHAMED... [VERIFIED]`), one-click copy controls with `[COPIED]` & `aria-live` feedback, and accessible Web3Forms message dispatch reading from `PROFILE_CONFIG`.
+- `src/components/screen/GitReleaseLog.jsx` — implemented for 75%–85% scroll; four release cards plus the Cybersecurity & Linux Lab certificate panel, with GitHub/LeetCode/Codeforces telemetry. GitHub contributions total uses the public contribution graph API with fallback; profile details use GitHub REST and Codeforces refreshes with `user.info`.
+- `src/components/screen/RuntimeSwitcher.jsx` — implemented for 85%–94% scroll; `android-runtime.service` phone-preview carousel (portrait-cropped CampusOS and Afraz Kolkata screenshots, Afraga dark manga grid & floating glass dock) and `web-deployments.service` live site preview for the Story-Drafting Platform. Runtime tab selection is controlled by `ScreenDisplay` and animates on change.
+- `src/components/screen/HandshakeCard.jsx` — implemented for 94%–100% scroll; SSH/PGP-inspired handshake contact card (`ESTABLISHING SECURE CHANNEL WITH AFRAZ AHAMED... [VERIFIED]`), one-click copy controls with `[COPIED]` & `aria-live` feedback, and an accessible Web3Forms message form with email validation and a honeypot. The form remains disabled until `PROFILE_CONFIG.web3formsAccessKey` is replaced with the user's own free key.
 - `src/components/screen/InteractivePrompt.jsx` — persistent command dock from 60%–100%, live input, status/history, and shortcut routing for `help`, `ls projects`, `git log`, `certs`, `stats`, `contact`, and `clear`.
 - `scripts/inspect-glb.mjs` — checks GLB v2 header, nodes, and required object names.
 - `tailwind.config.js` — Tailwind theme extension.
@@ -46,6 +46,8 @@ Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalG
 - The Story-Drafting Platform links to its live site at `https://novalore.vercel.app/` and source repository; the Runtime Switcher shows the live site in a grayscale iframe.
 - The previous portfolio is linked at `https://afrazportfolio.vercel.app/`.
 - CampusOS and Afraz Kolkata use screenshots from their GitHub README assets; Afraga retains its coded fallback preview.
+- The Cybersecurity & Linux Lab panel links directly to the provided Walmart, Mastercard, and Deloitte Forage certificate PDFs, plus the OverTheWire Bandit lab.
+- GitHub total is the all-time contribution graph sum. It is labeled as contributions because GitHub's graph includes contribution activity beyond commits.
 
 ## Component contracts
 

@@ -15,6 +15,9 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: '#D4D4D8', metalness: 0.68, roughness: 0.28 }), []);
   const board = useMemo(() => new THREE.MeshStandardMaterial({ color: '#242424', metalness: 0.5, roughness: 0.44 }), []);
   const goldHardware = useMemo(() => new THREE.MeshStandardMaterial({ color: '#F4C95D', emissive: '#8A5B16', emissiveIntensity: 0.45, metalness: 0.7, roughness: 0.24 }), []);
+  const gpuAccent = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FB7185', emissive: '#881337', emissiveIntensity: 0.42, metalness: 0.52, roughness: 0.26 }), []);
+  const boardAccent = useMemo(() => new THREE.MeshStandardMaterial({ color: '#22C55E', emissive: '#14532D', emissiveIntensity: 0.3, metalness: 0.52, roughness: 0.3 }), []);
+  const storageAccent = useMemo(() => new THREE.MeshStandardMaterial({ color: '#FB923C', emissive: '#7C2D12', emissiveIntensity: 0.34, metalness: 0.62, roughness: 0.24 }), []);
   const copper = useMemo(() => new THREE.MeshStandardMaterial({ color: '#D6A84F', metalness: 0.82, roughness: 0.24 }), []);
   const keycap = useMemo(() => new THREE.MeshStandardMaterial({ color: '#111111', metalness: 0.32, roughness: 0.38 }), []);
   const rgbKeyMaterials = useMemo(() => ['#F43F5E', '#FB923C', '#FACC15', '#22C55E', '#14B8A6'].map((color) => new THREE.MeshStandardMaterial({ color: '#252525', emissive: color, emissiveIntensity: 0.5, metalness: 0.3, roughness: 0.38 })), []);
@@ -60,12 +63,12 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
       <group name="Motherboard_Core" {...groupAt('Motherboard_Core', [0, -0.12, 0.05])}>
         <RoundedBox args={[3.58, 0.075, 2.18]} radius={0.08} smoothness={3} material={board} />
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-1.42 + i * 0.35, 0.042, 0.02]} material={copper}><boxGeometry args={[0.035, 0.012, 1.62 - (i % 3) * 0.28]} /></mesh>)}
-        <RoundedBox args={[0.55, 0.07, 0.55]} radius={0.04} smoothness={2} position={[-0.05, 0.07, -0.12]} material={goldHardware} />
+        <RoundedBox args={[0.55, 0.07, 0.55]} radius={0.04} smoothness={2} position={[-0.05, 0.07, -0.12]} material={boardAccent} />
       </group>
 
       <group name="GPU_RTX_4050" {...groupAt('GPU_RTX_4050', [-1.15, 0.19, 0.35])}>
         <RoundedBox args={[1.55, 0.24, 0.78]} radius={0.09} smoothness={3} material={metal} castShadow />
-        <mesh position={[0, 0.13, 0]} material={goldHardware}><boxGeometry args={[1.25, 0.035, 0.08]} /></mesh>
+        <mesh position={[0, 0.13, 0]} material={gpuAccent}><boxGeometry args={[1.25, 0.035, 0.08]} /></mesh>
         {[-0.42, 0.42].map((x) => <mesh key={x} position={[x, 0.15, 0.04]} rotation={[Math.PI / 2, 0, 0]} material={edge}><cylinderGeometry args={[0.19, 0.19, 0.08, 24]} /></mesh>)}
       </group>
 
@@ -78,15 +81,15 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
       <group name="RAM_Modules" {...groupAt('RAM_Modules', [1.18, 0.21, -0.32])}>
         {[-0.19, 0.19].map((z) => <group key={z} position={[0, 0, z]}>
           <RoundedBox args={[1.25, 0.1, 0.15]} radius={0.035} smoothness={2} material={edge} />
-          <mesh position={[0, 0.055, 0]} material={goldHardware}><boxGeometry args={[0.92, 0.022, 0.08]} /></mesh>
+          <mesh position={[0, 0.055, 0]} material={boardAccent}><boxGeometry args={[0.92, 0.022, 0.08]} /></mesh>
         </group>)}
       </group>
 
       <group name="NVMe_Drives" {...groupAt('NVMe_Drives', [1.15, 0.18, 0.52])}>
         {[-0.3, 0.3].map((z) => <group key={z} position={[0, 0, z]}>
           <RoundedBox args={[1.1, 0.08, 0.22]} radius={0.04} smoothness={2} material={edge} />
-          <mesh position={[0.15, 0.045, 0]} material={copper}><boxGeometry args={[0.42, 0.018, 0.13]} /></mesh>
-          <mesh position={[-0.43, 0, 0]} material={copper}><cylinderGeometry args={[0.07, 0.07, 0.09, 16]} /></mesh>
+          <mesh position={[0.15, 0.045, 0]} material={storageAccent}><boxGeometry args={[0.42, 0.018, 0.13]} /></mesh>
+          <mesh position={[-0.43, 0, 0]} material={storageAccent}><cylinderGeometry args={[0.07, 0.07, 0.09, 16]} /></mesh>
         </group>)}
       </group>
 
