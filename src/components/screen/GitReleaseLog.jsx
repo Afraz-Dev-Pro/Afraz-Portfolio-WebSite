@@ -221,14 +221,14 @@ export default function GitReleaseLog({
           <span>git log --graph --decorate --oneline</span>
         </div>
         <span className="hidden text-[10px] tracking-[0.12em] text-muted sm:inline">
-          4 PROJECTS + SECURITY LAB
+          4 PROJECTS + CERTIFICATES
         </span>
       </div>
 
       {/* Main split view */}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 sm:p-5 lg:grid-cols-[1.65fr_1fr] lg:gap-5">
         {/* Git graph log column */}
-        <div className="flex flex-col justify-between space-y-1.5">
+        <div className="flex flex-col justify-start gap-2">
           {visibleProjects.map((project, index) => {
             const meta = RELEASE_META[project.id];
             const isSelected = selectedId === project.id;
@@ -351,7 +351,7 @@ export default function GitReleaseLog({
           <section className="rounded-lg border border-zinc-400/20 bg-space/50 p-2.5">
             <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.12em] text-electric">
               <Award className="h-3.5 w-3.5" />
-              SECURITY &amp; LINUX LAB
+              CERTIFICATES
             </div>
             <div className="space-y-1.5">
               {labCredentials.map((credential) => {
