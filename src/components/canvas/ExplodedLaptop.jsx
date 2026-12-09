@@ -65,11 +65,51 @@ function fitAsset(source, targetSize, rotation = [0, 0, 0], includeMesh = () => 
   return wrapper;
 }
 
+function splitGeometryAtHinge(node, height) {
+  const sourceGeometry = node.geometry;
+  const position = sourceGeometry.attributes.position;
+  const index = sourceGeometry.index;
+  const vertexCount = index ? index.count : position.count;
+  const materialForOffset = (offset) => sourceGeometry.groups.find((group) => offset >= group.start && offset < group.start + group.count)?.materialIndex ?? 0;
+  const matrix = node.matrixWorld;
+  const point = new THREE.Vector3();
+  const triangles = { body: new Map(), display: new Map() };
+  for (let offset = 0; offset + 2 < vertexCount; offset += 3) {
+    const indices = index
+      ? [index.getX(offset), index.getX(offset + 1), index.getX(offset + 2)]
+      : [offset, offset + 1, offset + 2];
+    let averageY = 0;
+    indices.forEach((vertex) => {
+      point.fromBufferAttribute(position, vertex).applyMatrix4(matrix);
+      averageY += point.y / 3;
+    });
+    const side = averageY > height ? 'display' : 'body';
+    const materialIndex = materialForOffset(offset);
+    if (!triangles[side].has(materialIndex)) triangles[side].set(materialIndex, []);
+    triangles[side].get(materialIndex).push(...indices);
+  }
+
+  return Object.fromEntries(Object.entries(triangles).map(([side, materialGroups]) => {
+    const geometry = sourceGeometry.clone();
+    geometry.clearGroups();
+    const combined = [];
+    [...materialGroups.entries()].sort(([a], [b]) => a - b).forEach(([materialIndex, indices]) => {
+      geometry.addGroup(combined.length, indices.length, materialIndex);
+      combined.push(...indices);
+    });
+    geometry.setIndex(combined);
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    return [side, combined.length ? geometry : null];
+  }));
+}
+
 function splitLaptop(source) {
   const body = new THREE.Group();
   const lowerShell = new THREE.Group();
   const display = new THREE.Group();
   const rgbMaterials = [];
+  const blackScreenMaterial = new THREE.MeshBasicMaterial({ color: '#000000', toneMapped: false, side: THREE.DoubleSide });
   const hingePivot = new THREE.Vector3(0, 0.28, -0.75);
   const inversePivot = new THREE.Matrix4().makeTranslation(-hingePivot.x, -hingePivot.y, -hingePivot.z);
   source.updateMatrixWorld(true);
@@ -81,19 +121,40 @@ function splitLaptop(source) {
     const center = bounds.getCenter(new THREE.Vector3());
     const size = bounds.getSize(new THREE.Vector3());
     const isRgbKeyboard = size.x > 1.5 && size.y < 0.12 && size.z > 0.35 && center.y < 0.3 && center.z > 0.15;
-    const isDisplay = /display_primary/i.test(materialNames)
-      || (center.y > 0.65 && size.y < 1.35 && size.z < 0.18);
+    const isSecondaryDisplay = size.x > 1.8 && size.y < 0.2 && size.z > 0.45 && center.y > 0.12 && center.z < 0;
+    const isDisplaySurface = /display_primary/i.test(materialNames) || isSecondaryDisplay;
     const isLowerShell = /body_metal/i.test(materialNames);
-    const clone = node.clone();
-    clone.material = isRgbKeyboard ? cloneMaterial(node.material, rgbMaterials) : (Array.isArray(node.material) ? node.material.map((material) => material.clone()) : node.material.clone());
-    clone.matrixAutoUpdate = false;
-    clone.matrix.copy(isDisplay ? inversePivot.clone().multiply(node.matrixWorld) : node.matrixWorld);
-    clone.matrixWorldNeedsUpdate = true;
-    clone.castShadow = true;
-    clone.receiveShadow = true;
-    (isDisplay ? display : isLowerShell ? lowerShell : body).add(clone);
+    const crossesHinge = center.y > 0.34 && bounds.min.y < 0.34 && size.y > 0.4;
+    const targets = crossesHinge
+      ? splitGeometryAtHinge(node, 0.34)
+      : { body: null, display: null, whole: node.geometry };
+
+    const addMesh = (geometry, targetGroup, useWorldMatrix, materialOverride = false) => {
+      if (!geometry) return;
+      const clone = node.clone();
+      clone.geometry = geometry;
+      clone.material = materialOverride
+        ? blackScreenMaterial
+        : isRgbKeyboard
+          ? cloneMaterial(node.material, rgbMaterials)
+          : (Array.isArray(node.material) ? node.material.map((material) => material.clone()) : node.material.clone());
+      clone.matrixAutoUpdate = false;
+      clone.matrix.copy(useWorldMatrix === 'display' ? inversePivot.clone().multiply(node.matrixWorld) : node.matrixWorld);
+      clone.matrixWorldNeedsUpdate = true;
+      clone.castShadow = true;
+      clone.receiveShadow = true;
+      targetGroup.add(clone);
+    };
+
+    if (crossesHinge) {
+      addMesh(targets.body, isLowerShell ? lowerShell : body, 'body');
+      addMesh(targets.display, display, 'display', isDisplaySurface);
+    } else {
+      const isMainDisplay = /display_primary/i.test(materialNames) || (center.y > 0.65 && size.y < 1.35 && size.z < 0.18);
+      addMesh(targets.whole, isMainDisplay ? display : isLowerShell ? lowerShell : body, isMainDisplay ? 'display' : 'body', isDisplaySurface);
+    }
   });
-  return { body, lowerShell, display, rgbMaterials, hingePivot };
+  return { body, lowerShell, display, rgbMaterials, blackScreenMaterial, hingePivot };
 }
 
 function InstancedBoxes({ positions, size, material, colors, rotations }) {
@@ -277,12 +338,11 @@ function ImportedAssembly({ groupRef, partRefs }) {
     const isBoardChip = (mesh) => /BoardChipsetM/i.test(mesh.name);
     const isMotherboard = (mesh) => !/BoardChipsetM|Ram[234]M|M2_/i.test(mesh.name);
     const mobo = fitAsset(motherboardScene, [1.52, 0.055, 1.12], [Math.PI / 2, 0, 0], isMotherboard);
-    const cpu = fitAsset(motherboardScene, [0.28, 0.07, 0.28], [Math.PI / 2, 0, 0], isBoardChip);
     return {
       ...laptop,
       gpu: fitAsset(gpuScene, [0.72, 0.13, 0.36]),
       motherboard: mobo,
-      cpu,
+      cpu: fitAsset(motherboardScene, [0.36, 0.1, 0.36], [Math.PI / 2, 0, 0], isBoardChip),
       ram: fitAsset(ramScene, [0.72, 0.13, 0.12]),
       ssd: fitAsset(ssdScene, [0.64, 0.055, 0.16], [0, Math.PI / 2, 0]),
       hdd: fitAsset(hddScene, [0.42, 0.1, 0.32]),
@@ -335,13 +395,13 @@ function ImportedAssembly({ groupRef, partRefs }) {
         <group ref={keyboard} name="Keyboard_Deck"><primitive object={models.body} /></group>
         <group ref={bottom} name="Bottom_Chassis"><primitive object={models.lowerShell} /></group>
         <group ref={screen} name="Lid_Screen" position={models.hingePivot.toArray()}><primitive object={models.display} /></group>
-        <group ref={motherboard} name="Motherboard_Core" position={[0, 0.075, 0]}><primitive object={models.motherboard} /></group>
-        <group ref={gpu} name="GPU_RTX_4050" position={[-0.53, 0.12, 0.16]}><primitive object={models.gpu} /></group>
-        <group ref={cpu} name="CPU_Chip" position={[0, 0.16, -0.12]}><primitive object={models.cpu} /></group>
-        <group ref={ram} name="RAM_Modules" position={[0.38, 0.13, -0.26]}><primitive object={models.ram} /></group>
-        <group ref={ssd} name="NVMe_Drives" position={[0.36, 0.13, 0.28]}><primitive object={models.ssd} /></group>
-        <group ref={hdd} name="HDD_Storage" position={[-0.48, 0.12, -0.35]}><primitive object={models.hdd} /></group>
-        <group ref={cooling} name="Cooling_Pipes" position={[0, 0.1, 0]} />
+        <group ref={motherboard} name="Motherboard_Core" position={[0, 0.035, 0]}><primitive object={models.motherboard} /></group>
+        <group ref={gpu} name="GPU_RTX_4050" position={[-0.32, 0.035, 0.16]}><primitive object={models.gpu} /></group>
+        <group ref={cpu} name="CPU_Chip" position={[0, 0.05, -0.12]}><primitive object={models.cpu} /></group>
+        <group ref={ram} name="RAM_Modules" position={[0.3, 0.035, -0.26]}><primitive object={models.ram} /></group>
+        <group ref={ssd} name="NVMe_Drives" position={[0.28, 0.035, 0.28]}><primitive object={models.ssd} /></group>
+        <group ref={hdd} name="HDD_Storage" position={[-0.3, 0.035, -0.35]}><primitive object={models.hdd} /></group>
+        <group ref={cooling} name="Cooling_Pipes" position={[0, 0.035, 0]} />
       </group>
     </group>
   );
@@ -435,11 +495,11 @@ export default function ExplodedLaptop({ partRefs }) {
     }
 
     const separation = {
-      Bottom_Chassis: new THREE.Vector3(0, -1.15, 0.3), Keyboard_Deck: new THREE.Vector3(0, -0.15, 0.45),
-      Motherboard_Core: new THREE.Vector3(0, 0.1, -0.5), GPU_RTX_4050: new THREE.Vector3(-2.2, 0.9, 1.2),
-      CPU_Chip: new THREE.Vector3(-0.4, 1.45, 1.7), RAM_Modules: new THREE.Vector3(2.15, 1.35, -0.65),
-      NVMe_Drives: new THREE.Vector3(2.35, 0.25, 1.25), Cooling_Pipes: new THREE.Vector3(-0.1, 1.35, -1.75),
-      HDD_Storage: new THREE.Vector3(1.75, 0.65, -1.2),
+      Bottom_Chassis: new THREE.Vector3(0, -0.58, 0.15), Keyboard_Deck: new THREE.Vector3(0, -0.12, 0.12),
+      Motherboard_Core: new THREE.Vector3(0, 0.1, -0.15), GPU_RTX_4050: new THREE.Vector3(-0.85, 0.35, 0.45),
+      CPU_Chip: new THREE.Vector3(-0.18, 0.65, 0.35), RAM_Modules: new THREE.Vector3(0.8, 0.6, -0.3),
+      NVMe_Drives: new THREE.Vector3(0.8, 0.12, 0.45), Cooling_Pipes: new THREE.Vector3(-0.05, 0.5, -0.7),
+      HDD_Storage: new THREE.Vector3(0.9, 0.35, -0.75),
     };
     baseTransforms.current.forEach((base, name) => {
       const object = partRefs.current[name];

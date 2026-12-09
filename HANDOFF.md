@@ -4,7 +4,7 @@
 
 Phases 1–10 are implemented. Blender MCP was not available, so the procedural laptop assembly remains active. `HeroHUD` covers 0%–15%; the terminal, release log, runtime switcher, handshake card, and persistent CLI are mounted in the fixed display overlay for 60%–100%. Screen transitions use GSAP, runtime tabs animate on change, and CLI shortcuts route to the related sections. Under 768px, `LaptopScene` uses the CSS 2D parallax/exploded fallback instead of mounting WebGL. `<AdaptiveDpr pixelated />` remains enabled for desktop Canvas rendering.
 
-`public/models/` contains six Draco/WebP assets (`laptop-opt.glb`, `gpu-opt.glb`, `motherboard-opt.glb`, `ram-opt.glb`, `ssd-opt.glb`, and `hdd-opt.glb`). On desktop, all six are preflighted and loaded with `useGLTF` and the Draco 1.5.6 decoder; fitted component groups use the existing explosion and screen fly-in transforms. Missing assets select the detailed procedural fallback. Inspect bounds, node names, and materials with `node scripts/inspect-glb.mjs public/models/*.glb`.
+`public/models/` contains six Draco/WebP assets (`laptop-opt.glb`, `gpu-opt.glb`, `motherboard-opt.glb`, `ram-opt.glb`, `ssd-opt.glb`, and `hdd-opt.glb`). On desktop, all six are preflighted and loaded with `useGLTF` and the Draco 1.5.6 decoder; fitted component groups use the existing explosion and screen fly-in transforms. Laptop meshes that span the base and lid are split at the hinge height, both ROG Duo display surfaces render black, and separate internal assets are visible only from 15% to 60% scroll. Missing assets select the detailed procedural fallback. Inspect bounds, node names, and materials with `node scripts/inspect-glb.mjs public/models/*.glb`.
 
 ## Project paths
 
