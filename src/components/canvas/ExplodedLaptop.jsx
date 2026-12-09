@@ -340,6 +340,7 @@ function ImportedAssembly({ groupRef, partRefs }) {
     const mobo = fitAsset(motherboardScene, [1.52, 0.055, 1.12], [Math.PI / 2, 0, 0], isMotherboard);
     return {
       ...laptop,
+      originalLaptop: laptopScene.clone(true),
       gpu: fitAsset(gpuScene, [0.72, 0.13, 0.36]),
       motherboard: mobo,
       cpu: fitAsset(motherboardScene, [0.36, 0.1, 0.36], [Math.PI / 2, 0, 0], isBoardChip),
@@ -350,6 +351,8 @@ function ImportedAssembly({ groupRef, partRefs }) {
   }, [laptopScene, gpuScene, motherboardScene, ramScene, ssdScene, hddScene]);
 
   const keyboard = useRef();
+  const originalRig = useRef();
+  const detailedRig = useRef();
   const bottom = useRef();
   const screen = useRef();
   const motherboard = useRef();
@@ -359,6 +362,7 @@ function ImportedAssembly({ groupRef, partRefs }) {
   const ssd = useRef();
   const hdd = useRef();
   const cooling = useRef();
+  const { scrollProgress } = useScrollContext();
 
   useEffect(() => () => {
     const materials = new Set();
@@ -382,6 +386,9 @@ function ImportedAssembly({ groupRef, partRefs }) {
   }, [partRefs]);
 
   useFrame((state) => {
+    const showDetails = scrollProgress.current >= 0.15;
+    if (originalRig.current) originalRig.current.visible = !showDetails;
+    if (detailedRig.current) detailedRig.current.visible = showDetails;
     const time = state.clock.elapsedTime;
     models.rgbMaterials.forEach((material) => {
       const shader = material.userData.rgbShader;
@@ -392,16 +399,19 @@ function ImportedAssembly({ groupRef, partRefs }) {
   return (
     <group ref={groupRef}>
       <group scale={LAPTOP_MODEL_SCALE}>
-        <group ref={keyboard} name="Keyboard_Deck"><primitive object={models.body} /></group>
-        <group ref={bottom} name="Bottom_Chassis"><primitive object={models.lowerShell} /></group>
-        <group ref={screen} name="Lid_Screen" position={models.hingePivot.toArray()}><primitive object={models.display} /></group>
-        <group ref={motherboard} name="Motherboard_Core" position={[0, 0.035, 0]}><primitive object={models.motherboard} /></group>
-        <group ref={gpu} name="GPU_RTX_4050" position={[-0.32, 0.035, 0.16]}><primitive object={models.gpu} /></group>
-        <group ref={cpu} name="CPU_Chip" position={[0, 0.05, -0.12]}><primitive object={models.cpu} /></group>
-        <group ref={ram} name="RAM_Modules" position={[0.3, 0.035, -0.26]}><primitive object={models.ram} /></group>
-        <group ref={ssd} name="NVMe_Drives" position={[0.28, 0.035, 0.28]}><primitive object={models.ssd} /></group>
-        <group ref={hdd} name="HDD_Storage" position={[-0.3, 0.035, -0.35]}><primitive object={models.hdd} /></group>
-        <group ref={cooling} name="Cooling_Pipes" position={[0, 0.035, 0]} />
+        <group ref={originalRig}><primitive object={models.originalLaptop} /></group>
+        <group ref={detailedRig} visible={false}>
+          <group ref={keyboard} name="Keyboard_Deck"><primitive object={models.body} /></group>
+          <group ref={bottom} name="Bottom_Chassis"><primitive object={models.lowerShell} /></group>
+          <group ref={screen} name="Lid_Screen" position={models.hingePivot.toArray()}><primitive object={models.display} /></group>
+          <group ref={motherboard} name="Motherboard_Core" position={[0, 0.035, 0]}><primitive object={models.motherboard} /></group>
+          <group ref={gpu} name="GPU_RTX_4050" position={[-0.32, 0.035, 0.16]}><primitive object={models.gpu} /></group>
+          <group ref={cpu} name="CPU_Chip" position={[0, 0.05, -0.12]}><primitive object={models.cpu} /></group>
+          <group ref={ram} name="RAM_Modules" position={[0.3, 0.035, -0.26]}><primitive object={models.ram} /></group>
+          <group ref={ssd} name="NVMe_Drives" position={[0.28, 0.035, 0.28]}><primitive object={models.ssd} /></group>
+          <group ref={hdd} name="HDD_Storage" position={[-0.3, 0.035, -0.35]}><primitive object={models.hdd} /></group>
+          <group ref={cooling} name="Cooling_Pipes" position={[0, 0.035, 0]} />
+        </group>
       </group>
     </group>
   );
@@ -495,11 +505,11 @@ export default function ExplodedLaptop({ partRefs }) {
     }
 
     const separation = {
-      Bottom_Chassis: new THREE.Vector3(0, -0.58, 0.15), Keyboard_Deck: new THREE.Vector3(0, -0.12, 0.12),
-      Motherboard_Core: new THREE.Vector3(0, 0.1, -0.15), GPU_RTX_4050: new THREE.Vector3(-0.85, 0.35, 0.45),
-      CPU_Chip: new THREE.Vector3(-0.18, 0.65, 0.35), RAM_Modules: new THREE.Vector3(0.8, 0.6, -0.3),
-      NVMe_Drives: new THREE.Vector3(0.8, 0.12, 0.45), Cooling_Pipes: new THREE.Vector3(-0.05, 0.5, -0.7),
-      HDD_Storage: new THREE.Vector3(0.9, 0.35, -0.75),
+      Bottom_Chassis: new THREE.Vector3(0, -0.55, 0.2), Keyboard_Deck: new THREE.Vector3(0, -0.1, 0.2),
+      Motherboard_Core: new THREE.Vector3(0, 1.15, 0.2), GPU_RTX_4050: new THREE.Vector3(-0.75, 1.0, 0.95),
+      CPU_Chip: new THREE.Vector3(-0.12, 1.2, 1.0), RAM_Modules: new THREE.Vector3(0.65, 1.0, 1.0),
+      NVMe_Drives: new THREE.Vector3(0.65, 0.9, 0.95), Cooling_Pipes: new THREE.Vector3(-0.05, 1.0, 0.2),
+      HDD_Storage: new THREE.Vector3(0.5, 0.95, 1.2),
     };
     baseTransforms.current.forEach((base, name) => {
       const object = partRefs.current[name];
