@@ -11,7 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 const ASSET_ROOT = '/models/';
 const MODEL_PATHS = ['laptop-opt.glb', 'gpu-opt.glb', 'motherboard-opt.glb', 'ram-opt.glb', 'ssd-opt.glb', 'hdd-opt.glb'].map((name) => `${ASSET_ROOT}${name}`);
 const DRACO_DECODER_PATH = 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/';
-const LAPTOP_MODEL_SCALE = 2.25;
+const LAPTOP_MODEL_SCALE = 1.9;
+const INTERNAL_PARTS = ['Motherboard_Core', 'GPU_RTX_4050', 'CPU_Chip', 'RAM_Modules', 'NVMe_Drives', 'HDD_Storage', 'Cooling_Pipes'];
 
 useGLTF.setDecoderPath(DRACO_DECODER_PATH);
 
@@ -400,6 +401,11 @@ export default function ExplodedLaptop({ partRefs }) {
     if (!root.current) return;
     cacheBaseTransforms();
     const p = scrollProgress.current;
+    const showExplodedInternals = p >= 0.15 && p < 0.6;
+    INTERNAL_PARTS.forEach((name) => {
+      const part = partRefs.current[name];
+      if (part) part.visible = showExplodedInternals;
+    });
     const explode = THREE.MathUtils.clamp((p - 0.15) / 0.3, 0, 1);
     const zoom = THREE.MathUtils.clamp((p - 0.45) / 0.15, 0, 1);
     const heroFade = THREE.MathUtils.clamp((p - 0.45) / 0.15, 0, 1);
