@@ -27,13 +27,13 @@ export default function LaptopScene() {
     <Suspense fallback={<SceneFallback />}>
       <Canvas className="scene-canvas" dpr={[1, 1.75]} camera={{ position: [0, 2.1, 8.4], fov: 36 }} gl={{ antialias: true, alpha: true }}>
         <AdaptiveDpr pixelated />
-        <color attach="background" args={['#060911']} />
-        <fog attach="fog" args={['#060911', 8, 19]} />
+        <color attach="background" args={['#000000']} />
+        <fog attach="fog" args={['#000000', 8, 19]} />
         <ambientLight intensity={0.55} />
-        <hemisphereLight args={['#8ab9ff', '#080b15', 0.55]} />
-        <directionalLight position={[4, 6, 5]} intensity={2.2} color="#d9e8ff" />
-        <pointLight position={[-5, 2.5, 2]} intensity={90} distance={12} color="#38BDF8" />
-        <pointLight position={[4, 1, -4]} intensity={75} distance={10} color="#6366F1" />
+        <hemisphereLight args={['#D4D4D4', '#080808', 0.55]} />
+        <directionalLight position={[4, 6, 5]} intensity={2.2} color="#F5F5F5" />
+        <pointLight position={[-5, 2.5, 2]} intensity={90} distance={12} color="#E5E5E5" />
+        <pointLight position={[4, 1, -4]} intensity={75} distance={10} color="#A3A3A3" />
         <ExplodedLaptop partRefs={partRefs} />
         <HardwareHotspots partRefs={partRefs} />
       </Canvas>

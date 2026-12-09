@@ -64,17 +64,17 @@ export default function InteractivePrompt({ progress: progressProp, scrollToProg
 
       <div className="mb-1.5 flex gap-1 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {commandList.map((shortcut) => (
-          <button key={shortcut} type="button" onClick={() => execute(shortcut)} className="shrink-0 rounded border border-slate-400/20 bg-terminal px-1.5 py-0.5 text-[9px] text-muted transition hover:border-electric/50 hover:text-electric sm:px-2 sm:text-[10px]">
+          <button key={shortcut} type="button" onClick={() => execute(shortcut)} className="shrink-0 rounded border border-zinc-400/20 bg-terminal px-1.5 py-0.5 text-[9px] text-muted transition hover:border-electric/50 hover:text-electric sm:px-2 sm:text-[10px]">
             {shortcut}
           </button>
         ))}
-        <button type="button" onClick={() => execute('clear')} className="shrink-0 rounded border border-slate-400/20 bg-terminal px-1.5 py-0.5 text-[9px] text-muted transition hover:border-electric/50 hover:text-electric sm:px-2 sm:text-[10px]">clear</button>
+        <button type="button" onClick={() => execute('clear')} className="shrink-0 rounded border border-zinc-400/20 bg-terminal px-1.5 py-0.5 text-[9px] text-muted transition hover:border-electric/50 hover:text-electric sm:px-2 sm:text-[10px]">clear</button>
       </div>
 
       <form className="flex items-center gap-2" onSubmit={(event) => { event.preventDefault(); execute(command); }}>
         <Terminal className="hidden h-3.5 w-3.5 shrink-0 text-terminalGreen sm:block" aria-hidden="true" />
         <label htmlFor="afraz-prompt-input" className="shrink-0 font-mono text-[9px] text-terminalGreen sm:text-[11px]">afraz@AFRAZ.SYS:~$</label>
-        <input id="afraz-prompt-input" value={command} onChange={(event) => setCommand(event.target.value)} list="afraz-prompt-commands" autoComplete="off" spellCheck="false" aria-label="Enter an AFRAZ.SYS command" aria-describedby="afraz-prompt-status" placeholder="type help…" className="min-w-0 flex-1 bg-transparent font-mono text-[10px] text-ink outline-none placeholder:text-slate-500 sm:text-xs" />
+        <input id="afraz-prompt-input" value={command} onChange={(event) => setCommand(event.target.value)} list="afraz-prompt-commands" autoComplete="off" spellCheck="false" aria-label="Enter an AFRAZ.SYS command" aria-describedby="afraz-prompt-status" placeholder="type help…" className="min-w-0 flex-1 bg-transparent font-mono text-[10px] text-ink outline-none placeholder:text-zinc-500 sm:text-xs" />
         <datalist id="afraz-prompt-commands">{commandList.map((item) => <option key={item} value={item} />)}</datalist>
         <button type="submit" aria-label="Run command" className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border border-electric/40 bg-electric/10 text-electric hover:bg-electric/20">
           <ArrowUp className="h-3.5 w-3.5" />

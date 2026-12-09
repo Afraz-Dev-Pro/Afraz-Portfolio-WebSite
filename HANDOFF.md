@@ -30,15 +30,22 @@ Phases 1–10 are implemented. Blender MCP was not available, so the procedural 
 
 | Token | Value |
 |---|---|
-| `space` | `#060911` |
-| `terminal` | `#090D16` |
-| `electric` | `#38BDF8` |
+| `space` | `#000000` |
+| `terminal` | `#000000` |
+| `electric` | `#E2E8F0` |
 | `terminalGreen` | `#22C55E` |
 | `ink` | `#E2E8F0` |
 | Mono font | JetBrains Mono |
 | Sans font | Inter |
 
-Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalGreen`, `text-ink`, `font-mono`, and `font-sans`.
+Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalGreen`, `text-ink`, `font-mono`, and `font-sans`. The visual palette is pure black with neutral grayscale accents and terminal green; avoid blue and purple hues.
+
+## Links and project media
+
+- `PROFILE_CONFIG.socials` contains the verified GitHub, LinkedIn, LeetCode, and Codeforces profile URLs.
+- The Story-Drafting Platform links to its live site at `https://novalore.vercel.app/` and source repository; the Runtime Switcher shows the live site in a grayscale iframe.
+- The previous portfolio is linked at `https://afrazportfolio.vercel.app/`.
+- CampusOS and Afraz Kolkata use screenshots from their GitHub README assets; Afraga retains its coded fallback preview.
 
 ## Component contracts
 

@@ -15,7 +15,7 @@ export default function App() {
         <HeroHUD progress={progress} profileConfig={PROFILE_CONFIG} scrollToProgress={scrollToProgress} />
         <ScreenDisplay progress={progress} activeAct={activeAct} />
         <header style={{ position: 'absolute', inset: '26px 32px auto', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
-          <div style={{ font: '500 12px JetBrains Mono, monospace', letterSpacing: '.08em', color: '#E2E8F0' }}>AFRAZ<span style={{ color: '#38BDF8' }}>.SYS</span></div>
+          <div style={{ font: '500 12px JetBrains Mono, monospace', letterSpacing: '.08em', color: '#E2E8F0' }}>AFRAZ<span style={{ color: '#E2E8F0' }}>.SYS</span></div>
           <div style={{ font: '10px JetBrains Mono, monospace', letterSpacing: '.12em', color: '#64748B' }}>SCROLL TO INITIALIZE</div>
         </header>
         <footer style={{ position: 'absolute', inset: 'auto 32px 24px', zIndex: 2, display: 'flex', justifyContent: 'space-between', font: '10px JetBrains Mono, monospace', letterSpacing: '.1em', color: '#64748B', pointerEvents: 'none' }}>

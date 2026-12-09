@@ -46,8 +46,8 @@ export default function ScreenDisplay({ children, progress: progressProp, active
   );
 
   return (
-    <div aria-label="Laptop display" data-active-act={activeAct ?? context.activeAct} style={{ position: 'fixed', zIndex: 3, left: '50%', top: '50%', width: 'min(82vw, 1100px)', aspectRatio: '1.67 / 1', transform: 'translate(-50%, -50%)', padding: 'clamp(5px, .8vw, 12px)', border: '1px solid rgba(148,163,184,.3)', borderRadius: 'clamp(7px, 1vw, 14px)', background: 'linear-gradient(145deg, #202a3a, #090d16 38%, #141d2a)', boxShadow: '0 0 54px rgba(56,189,248,.12), 0 32px 100px rgba(0,0,0,.6)', opacity, pointerEvents: opacity > 0.96 ? 'auto' : 'none', overflow: 'hidden' }}>
-      <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', borderRadius: 4, background: '#090D16' }}>
+    <div aria-label="Laptop display" data-active-act={activeAct ?? context.activeAct} style={{ position: 'fixed', zIndex: 3, left: '50%', top: '50%', width: 'min(82vw, 1100px)', aspectRatio: '1.67 / 1', transform: 'translate(-50%, -50%)', padding: 'clamp(5px, .8vw, 12px)', border: '1px solid rgba(255,255,255,.24)', borderRadius: 'clamp(7px, 1vw, 14px)', background: 'linear-gradient(145deg, #292929, #000000 38%, #141414)', boxShadow: '0 0 54px rgba(255,255,255,.08), 0 32px 100px rgba(0,0,0,.6)', opacity, pointerEvents: opacity > 0.96 ? 'auto' : 'none', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', borderRadius: 4, background: '#000000' }}>
         <div ref={contentRef} style={{ width: '100%', height: progress >= 0.6 ? 'calc(100% - 68px)' : '100%', overflow: 'hidden' }}>{screenContent}</div>
         {progress >= 0.6 && <InteractivePrompt progress={progress} scrollToProgress={context.scrollToProgress} onRuntimeServiceChange={setRuntimeService} />}
       </div>

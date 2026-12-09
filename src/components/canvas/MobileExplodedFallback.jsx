@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
 const COMPONENTS = [
-  { name: 'GPU_RTX_4050', className: 'mobile-part-gpu', x: -30, y: 52, color: '#38BDF8' },
-  { name: 'CPU_Chip', className: 'mobile-part-cpu', x: 18, y: -54, color: '#A5B4FC' },
+  { name: 'GPU_RTX_4050', className: 'mobile-part-gpu', x: -30, y: 52, color: '#E5E5E5' },
+  { name: 'CPU_Chip', className: 'mobile-part-cpu', x: 18, y: -54, color: '#D4D4D4' },
   { name: 'Motherboard_Core', className: 'mobile-part-board', x: -8, y: 38, color: '#22C55E' },
-  { name: 'RAM_Modules', className: 'mobile-part-ram', x: 34, y: -18, color: '#38BDF8' },
-  { name: 'NVMe_Drives', className: 'mobile-part-nvme', x: 30, y: 44, color: '#38BDF8' },
+  { name: 'RAM_Modules', className: 'mobile-part-ram', x: 34, y: -18, color: '#E5E5E5' },
+  { name: 'NVMe_Drives', className: 'mobile-part-nvme', x: 30, y: 44, color: '#D4D4D4' },
   { name: 'Cooling_Pipes', className: 'mobile-part-cooling', x: -22, y: -44, color: '#FB923C' },
 ];
 
@@ -41,7 +41,7 @@ export default function MobileExplodedFallback({ progress = 0 }) {
         }}
       >
         <div className="mobile-laptop-screen" style={{ transform: `translate3d(0, ${-explode * 76}px, ${explode * 28}px) rotateX(${(1 - zoom) * (-20 - explode * 16)}deg)` }}>
-          <div className="mobile-screen-glass"><span>AFRAZ<span className="mobile-cyan">.SYS</span></span><i /></div>
+          <div className="mobile-screen-glass"><span>AFRAZ<span className="mobile-neutral">.SYS</span></span><i /></div>
           <span className="mobile-camera-dot" />
         </div>
         <div className="mobile-laptop-deck" style={{ transform: `translate3d(0, ${explode * 16}px, 0) rotateX(${explode * 8}deg)` }}>

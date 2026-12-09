@@ -35,7 +35,7 @@ export default function HeroHUD({
     >
       {/* Top-left identity block */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="pointer-events-auto max-w-md rounded-xl border border-slate-400/20 bg-terminal/70 p-4 backdrop-blur-md sm:p-5">
+        <div className="pointer-events-auto max-w-md rounded-xl border border-zinc-400/20 bg-terminal/70 p-4 backdrop-blur-md sm:p-5">
           <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-terminalGreen">
             <span className="inline-block h-2 w-2 rounded-full bg-terminalGreen shadow-[0_0_10px_#22C55E]" />
             SYSTEMS ONLINE // IDLE ACT
@@ -49,7 +49,7 @@ export default function HeroHUD({
             Developer · Cybersecurity · Android &amp; Web Systems
           </p>
 
-          <div className="mt-3 space-y-1 border-t border-slate-400/15 pt-3 font-mono text-[11px] leading-relaxed text-muted">
+          <div className="mt-3 space-y-1 border-t border-zinc-400/15 pt-3 font-mono text-[11px] leading-relaxed text-muted">
             <div className="flex items-start gap-2">
               <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-electric" />
               <span>{profileConfig.education}</span>
@@ -72,7 +72,7 @@ export default function HeroHUD({
             <button
               type="button"
               onClick={() => scrollToProgress(0.24)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-400/25 bg-space/70 px-3 py-1.5 font-mono text-[11px] text-ink transition hover:border-electric/40 hover:text-electric"
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-400/25 bg-space/70 px-3 py-1.5 font-mono text-[11px] text-ink transition hover:border-electric/40 hover:text-electric"
             >
               <Cpu className="h-3.5 w-3.5" />
               INSPECT HARDWARE
@@ -81,7 +81,7 @@ export default function HeroHUD({
         </div>
 
         {/* Top-right compact stack & social strip */}
-        <div className="pointer-events-auto hidden max-w-xs flex-col gap-3 rounded-xl border border-slate-400/20 bg-terminal/65 p-4 backdrop-blur-md md:flex">
+        <div className="pointer-events-auto hidden max-w-xs flex-col gap-3 rounded-xl border border-zinc-400/20 bg-terminal/65 p-4 backdrop-blur-md md:flex">
           <div className="font-mono text-[10px] tracking-[0.14em] text-muted">
             CORE STACK
           </div>
@@ -89,13 +89,13 @@ export default function HeroHUD({
             {stack.map((item) => (
               <span
                 key={item}
-                className="rounded border border-slate-400/20 bg-space/80 px-2 py-0.5 font-mono text-[10px] text-ink/90"
+                className="rounded border border-zinc-400/20 bg-space/80 px-2 py-0.5 font-mono text-[10px] text-ink/90"
               >
                 {item}
               </span>
             ))}
           </div>
-          <div className="border-t border-slate-400/15 pt-2.5">
+          <div className="border-t border-zinc-400/15 pt-2.5">
             <div className="mb-1.5 font-mono text-[10px] tracking-[0.14em] text-muted">
               EXTERNAL NODES
             </div>
@@ -123,10 +123,10 @@ export default function HeroHUD({
 
       {/* Bottom hint bar */}
       <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-muted">
-        <span className="rounded border border-slate-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm">
+        <span className="rounded border border-zinc-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm">
           IDLE_ACT // 00%–15%
         </span>
-        <span className="hidden rounded border border-slate-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm sm:inline">
+        <span className="hidden rounded border border-zinc-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm sm:inline">
           SCROLL DOWN TO EXPLODE CHASSIS &amp; BOOT SYSTEM
         </span>
       </div>

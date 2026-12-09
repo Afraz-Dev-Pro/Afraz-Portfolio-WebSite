@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   BookOpen,
   Bookmark,
   Calendar,
@@ -18,15 +19,15 @@ import {
   User,
 } from 'lucide-react';
 import { useScrollContext } from '../../context/ScrollContext.jsx';
-import { projects as defaultProjects } from '../../data/portfolioData.js';
+import { PROFILE_CONFIG, projects as defaultProjects } from '../../data/portfolioData.js';
 
 const ANDROID_IDS = ['campusos', 'afraga', 'afraz-kolkata'];
 
 const MANGA_ITEMS = [
-  { id: 'm1', title: 'Starlight Circuit', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-sky-500/35 via-indigo-900/80 to-slate-950' },
-  { id: 'm2', title: 'Iron Blade Protocol', genre: 'Action', source: 'Ext-Beta', palette: 'from-rose-500/30 via-slate-900/90 to-slate-950' },
-  { id: 'm3', title: 'Midnight Kernel', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-emerald-500/30 via-slate-900/85 to-slate-950' },
-  { id: 'm4', title: 'Monsoon Echoes', genre: 'Slice', source: 'Ext-Gamma', palette: 'from-violet-500/35 via-purple-950/85 to-slate-950' },
+  { id: 'm1', title: 'Starlight Circuit', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-zinc-500/25 via-zinc-900/90 to-black' },
+  { id: 'm2', title: 'Iron Blade Protocol', genre: 'Action', source: 'Ext-Beta', palette: 'from-neutral-600/25 via-zinc-900/90 to-black' },
+  { id: 'm3', title: 'Midnight Kernel', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-stone-500/25 via-zinc-900/90 to-black' },
+  { id: 'm4', title: 'Monsoon Echoes', genre: 'Slice', source: 'Ext-Gamma', palette: 'from-neutral-500/25 via-zinc-900/90 to-black' },
 ];
 
 const CONSTELLATION_NODES = [
@@ -71,7 +72,7 @@ function CampusOSMock() {
   const formatInr = (paise) => `₹${(paise / 100).toFixed(2)}`;
 
   return (
-    <div className="flex h-full flex-col justify-between bg-[#0B1220] p-3 text-ink">
+    <div className="flex h-full flex-col justify-between bg-black p-3 text-ink">
       <div>
         <div className="flex items-center justify-between text-[10px]">
           <span className="font-semibold text-electric">CampusOS</span>
@@ -103,14 +104,14 @@ function CampusOSMock() {
         </div>
 
         {subTab === 'bunk' ? (
-          <div className="mt-2.5 space-y-2 rounded-xl border border-slate-400/15 bg-space/80 p-2.5">
+          <div className="mt-2.5 space-y-2 rounded-xl border border-zinc-400/15 bg-space/80 p-2.5">
             <div className="flex items-baseline justify-between">
               <span className="text-[10px] text-muted">CS-304 · Cryptography</span>
               <span className={`text-base font-bold ${pct >= 75 ? 'text-terminalGreen' : 'text-amber-300'}`}>
                 {pct}%
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
               <div
                 className={`h-full transition-all ${pct >= 75 ? 'bg-terminalGreen' : 'bg-amber-400'}`}
                 style={{ width: `${Math.min(100, pct)}%` }}
@@ -135,14 +136,14 @@ function CampusOSMock() {
               <button
                 type="button"
                 onClick={() => setTotal((v) => v + 1)}
-                className="rounded-md border border-slate-400/25 bg-terminal py-1 text-ink hover:border-electric/40"
+                className="rounded-md border border-zinc-400/25 bg-terminal py-1 text-ink hover:border-electric/40"
               >
                 + Bunked ({total - attended})
               </button>
             </div>
           </div>
         ) : (
-          <div className="mt-2.5 space-y-2 rounded-xl border border-slate-400/15 bg-space/80 p-2.5">
+          <div className="mt-2.5 space-y-2 rounded-xl border border-zinc-400/15 bg-space/80 p-2.5">
             <div className="flex items-center justify-between text-[10px]">
               <span className="flex items-center gap-1 text-muted">
                 <IndianRupee className="h-3 w-3 text-electric" />
@@ -154,7 +155,7 @@ function CampusOSMock() {
               <button
                 type="button"
                 onClick={() => setAmountPaise((v) => Math.max(10000, v - 5000))}
-                className="rounded border border-slate-400/25 px-2 py-0.5 hover:border-electric/50"
+                className="rounded border border-zinc-400/25 px-2 py-0.5 hover:border-electric/50"
               >
                 -₹50
               </button>
@@ -162,7 +163,7 @@ function CampusOSMock() {
               <button
                 type="button"
                 onClick={() => setAmountPaise((v) => v + 5000)}
-                className="rounded border border-slate-400/25 px-2 py-0.5 hover:border-electric/50"
+                className="rounded border border-zinc-400/25 px-2 py-0.5 hover:border-electric/50"
               >
                 +₹50
               </button>
@@ -177,14 +178,14 @@ function CampusOSMock() {
                 <button
                   type="button"
                   onClick={() => setMembers((m) => Math.max(2, m - 1))}
-                  className="rounded border border-slate-400/25 px-1.5 py-0.5 text-ink"
+                  className="rounded border border-zinc-400/25 px-1.5 py-0.5 text-ink"
                 >
                   -
                 </button>
                 <button
                   type="button"
                   onClick={() => setMembers((m) => Math.min(8, m + 1))}
-                  className="rounded border border-slate-400/25 px-1.5 py-0.5 text-ink"
+                  className="rounded border border-zinc-400/25 px-1.5 py-0.5 text-ink"
                 >
                   +
                 </button>
@@ -195,7 +196,7 @@ function CampusOSMock() {
       </div>
 
       {/* Bottom utility chips */}
-      <div className="grid grid-cols-3 gap-1 border-t border-slate-400/15 pt-2 text-[9px] text-muted">
+      <div className="grid grid-cols-3 gap-1 border-t border-zinc-400/15 pt-2 text-[9px] text-muted">
         <span className="flex items-center justify-center gap-1 rounded bg-space/80 py-1">
           <Calendar className="h-2.5 w-2.5 text-electric" />
           Timetable
@@ -205,7 +206,7 @@ function CampusOSMock() {
           ML Scan
         </span>
         <span className="flex items-center justify-center gap-1 rounded bg-space/80 py-1">
-          <FileText className="h-2.5 w-2.5 text-indigo-300" />
+          <FileText className="h-2.5 w-2.5 text-zinc-300" />
           PDF Gen
         </span>
       </div>
@@ -230,10 +231,10 @@ function AfragaMock() {
   };
 
   return (
-    <div className="relative flex h-full flex-col justify-between bg-[#07090F] p-3 text-ink">
+    <div className="relative flex h-full flex-col justify-between bg-black p-3 text-ink">
       <div>
         <div className="flex items-center justify-between text-[10px]">
-          <span className="font-semibold tracking-wide text-indigo-300">AFRAGA // {dockTab.toUpperCase()}</span>
+          <span className="font-semibold tracking-wide text-ink">AFRAGA // {dockTab.toUpperCase()}</span>
           <Search className="h-3 w-3 text-muted" />
         </div>
 
@@ -246,8 +247,8 @@ function AfragaMock() {
               onClick={() => setGenre(tag)}
               className={`rounded-full border px-2 py-0.5 transition ${
                 genre === tag
-                  ? 'border-indigo-400/60 bg-indigo-500/25 text-ink'
-                  : 'border-slate-400/20 bg-slate-900/80 text-muted hover:text-ink'
+                  ? 'border-white/60 bg-white/15 text-ink'
+                  : 'border-zinc-700 bg-zinc-950 text-muted hover:text-ink'
               }`}
             >
               {tag}
@@ -264,10 +265,10 @@ function AfragaMock() {
                 key={item.id}
                 type="button"
                 onClick={() => toggleSave(item.id)}
-                className={`group relative flex h-24 flex-col justify-between rounded-xl border border-white/10 bg-gradient-to-br ${item.palette} p-2 text-left transition hover:border-indigo-300/50`}
+                className={`group relative flex h-24 flex-col justify-between rounded-xl border border-white/10 bg-gradient-to-br ${item.palette} p-2 text-left transition hover:border-white/50`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded bg-black/45 px-1.5 py-0.5 text-[8px] text-indigo-200">
+                  <span className="rounded bg-black/65 px-1.5 py-0.5 text-[8px] text-white/80">
                     {item.source}
                   </span>
                   <Bookmark
@@ -276,7 +277,7 @@ function AfragaMock() {
                 </div>
                 <div>
                   <div className="text-[10px] font-semibold leading-tight text-white">{item.title}</div>
-                  <div className="text-[8px] text-slate-300">{item.genre}</div>
+                  <div className="text-[8px] text-zinc-300">{item.genre}</div>
                 </div>
               </button>
             );
@@ -296,7 +297,7 @@ function AfragaMock() {
             type="button"
             onClick={() => setDockTab(id)}
             className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] transition ${
-              dockTab === id ? 'bg-electric/25 text-electric' : 'text-slate-300 hover:text-white'
+              dockTab === id ? 'bg-electric/25 text-electric' : 'text-zinc-300 hover:text-white'
             }`}
           >
             <Icon className="h-3 w-3" />
@@ -319,11 +320,11 @@ function AfrazKolkataMock() {
   ];
 
   return (
-    <div className="flex h-full flex-col justify-between bg-[#0A101B] p-3 text-ink">
+    <div className="flex h-full flex-col justify-between bg-black p-3 text-ink">
       <div>
         <div className="flex items-center justify-between text-[10px]">
           <span className="font-semibold text-terminalGreen">Afraz Kolkata</span>
-          <span className="rounded border border-slate-400/25 px-1.5 py-0.5 text-[8px] text-muted">
+          <span className="rounded border border-zinc-400/25 px-1.5 py-0.5 text-[8px] text-muted">
             NATIVE APK
           </span>
         </div>
@@ -347,7 +348,7 @@ function AfrazKolkataMock() {
               className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-[10px] transition ${
                 selectedRelease === rel.tag
                   ? 'border-electric/50 bg-electric/15 text-ink'
-                  : 'border-slate-400/15 bg-space/70 text-muted hover:text-ink'
+                  : 'border-zinc-400/15 bg-space/70 text-muted hover:text-ink'
               }`}
             >
               <div>
@@ -355,7 +356,7 @@ function AfrazKolkataMock() {
                 <div className="text-[9px] text-muted">{rel.label}</div>
               </div>
               <CheckCircle2
-                className={`h-3.5 w-3.5 ${selectedRelease === rel.tag ? 'text-terminalGreen' : 'text-slate-600'}`}
+                className={`h-3.5 w-3.5 ${selectedRelease === rel.tag ? 'text-terminalGreen' : 'text-zinc-600'}`}
               />
             </button>
           ))}
@@ -365,13 +366,37 @@ function AfrazKolkataMock() {
       <button
         type="button"
         onClick={() => setOfflineMode((v) => !v)}
-        className="flex items-center justify-between rounded-lg border border-slate-400/20 bg-space/90 px-2.5 py-2 text-[10px]"
+        className="flex items-center justify-between rounded-lg border border-zinc-400/20 bg-space/90 px-2.5 py-2 text-[10px]"
       >
         <span className="text-muted">Offline local utility cache</span>
         <span className={offlineMode ? 'text-terminalGreen' : 'text-amber-300'}>
           {offlineMode ? 'ENABLED' : 'PAUSED'}
         </span>
       </button>
+    </div>
+  );
+}
+
+function LiveWebsitePreview({ project }) {
+  if (!project?.liveUrl) return <StarryOpeningBook project={project} />;
+
+  return (
+    <div className="flex h-full min-h-[260px] w-full flex-col overflow-hidden rounded-xl border border-zinc-700 bg-black">
+      <div className="flex items-center justify-between gap-2 border-b border-zinc-800 bg-black px-3 py-2 font-mono text-[9px] text-zinc-400 sm:text-[10px]">
+        <span className="truncate">{project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">
+          Open site <ArrowUpRight className="h-3 w-3" />
+        </a>
+      </div>
+      <iframe
+        title={`${project.title} live website preview`}
+        src={project.liveUrl}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+        className="min-h-0 flex-1 border-0 bg-black"
+        style={{ filter: 'grayscale(1)' }}
+      />
     </div>
   );
 }
@@ -385,7 +410,7 @@ function StarryOpeningBook({ project }) {
 
   if (project?.screenshot) {
     return (
-      <div className="flex h-full w-full items-center justify-center rounded-xl border border-purple-300/25 bg-[#0e0b1f] p-3">
+      <div className="flex h-full w-full items-center justify-center rounded-xl border border-zinc-700 bg-black p-3">
         <img
           src={project.screenshot}
           alt={project.title}
@@ -396,7 +421,7 @@ function StarryOpeningBook({ project }) {
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-purple-300/25 bg-gradient-to-br from-[#191136] via-[#110c27] to-[#080914] p-4">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-zinc-700 bg-gradient-to-br from-zinc-900 via-black to-black p-4">
       {/* Starry backdrop */}
       {STAR_COORDS.map((star, idx) => (
         <span
@@ -409,14 +434,14 @@ function StarryOpeningBook({ project }) {
 
       {/* Top header */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold text-purple-100">
-          <Sparkles className="h-3.5 w-3.5 text-purple-300" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-white">
+          <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
           <span>STARRY DRAFTING STAGE</span>
         </div>
         <button
           type="button"
           onClick={() => setIsOpen((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-purple-300/40 bg-purple-400/15 px-2.5 py-1 text-[10px] text-purple-100 transition hover:bg-purple-400/25"
+          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-500/50 bg-white/10 px-2.5 py-1 text-[10px] text-white transition hover:bg-white/15"
         >
           <BookOpen className="h-3 w-3" />
           {isOpen ? 'Close 3D Book' : 'Open 3D Book'}
@@ -431,14 +456,14 @@ function StarryOpeningBook({ project }) {
         <div className="relative grid h-full max-h-[250px] w-full max-w-[540px] grid-cols-1 gap-2 sm:grid-cols-2">
           {/* Left cover / Vision board */}
           <div
-            className="flex flex-col justify-between rounded-l-xl rounded-r-md border border-purple-200/30 bg-gradient-to-br from-purple-950/90 to-slate-950/95 p-3 shadow-xl transition-transform duration-500"
+            className="flex flex-col justify-between rounded-l-xl rounded-r-md border border-zinc-600/50 bg-gradient-to-br from-zinc-900 to-black p-3 shadow-xl transition-transform duration-500"
             style={{
               transformOrigin: 'right center',
               transform: isOpen ? 'rotateY(6deg)' : 'rotateY(22deg) scale(0.97)',
             }}
           >
             <div>
-              <div className="text-[10px] tracking-[0.14em] text-purple-300">
+              <div className="text-[10px] tracking-[0.14em] text-zinc-300">
                 {isOpen ? 'PAGE I · VISION BOARD' : 'COVER · LOCKED DRAFT'}
               </div>
               <div className="mt-1 font-sans text-sm font-semibold text-white">
@@ -446,42 +471,42 @@ function StarryOpeningBook({ project }) {
               </div>
               {isOpen ? (
                 <div className="mt-2 space-y-1.5 text-[10px]">
-                  <div className="rounded-lg border border-purple-300/20 bg-white/5 p-2">
-                    <div className="font-semibold text-purple-100">Lyra · Signal Cartographer</div>
-                    <div className="text-purple-200/75">Motif: Starlight ink &amp; cipher compass</div>
+                  <div className="rounded-lg border border-zinc-500/25 bg-white/5 p-2">
+                    <div className="font-semibold text-white">Lyra · Signal Cartographer</div>
+                    <div className="text-zinc-300/75">Motif: Starlight ink &amp; cipher compass</div>
                   </div>
-                  <div className="rounded-lg border border-purple-300/20 bg-white/5 p-2">
-                    <div className="font-semibold text-purple-100">Kael · Chronos Keeper</div>
-                    <div className="text-purple-200/75">Motif: Fractured glass &amp; quiet archive</div>
+                  <div className="rounded-lg border border-zinc-500/25 bg-white/5 p-2">
+                    <div className="font-semibold text-white">Kael · Chronos Keeper</div>
+                    <div className="text-zinc-300/75">Motif: Fractured glass &amp; quiet archive</div>
                   </div>
                 </div>
               ) : (
-                <p className="mt-2 text-[11px] text-purple-200/80">
+                <p className="mt-2 text-[11px] text-zinc-300/80">
                   Click &ldquo;Open 3D Book&rdquo; to unfold the character vision board and plot constellation.
                 </p>
               )}
             </div>
-            <div className="text-[9px] text-purple-300/70">Multi-user drafting workspace</div>
+            <div className="text-[9px] text-zinc-400">Multi-user drafting workspace</div>
           </div>
 
           {/* Right page / Plot constellation */}
           <div
-            className="flex flex-col justify-between rounded-r-xl rounded-l-md border border-white/25 bg-white/[0.95] p-3 text-slate-900 shadow-xl transition-transform duration-500"
+            className="flex flex-col justify-between rounded-r-xl rounded-l-md border border-zinc-300 bg-zinc-100 p-3 text-zinc-950 shadow-xl transition-transform duration-500"
             style={{
               transformOrigin: 'left center',
               transform: isOpen ? 'rotateY(-6deg)' : 'rotateY(-28deg) scale(0.95)',
               opacity: isOpen ? 1 : 0.45,
             }}
           >
-            <div className="flex items-center justify-between text-[10px] font-semibold text-indigo-950">
+            <div className="flex items-center justify-between text-[10px] font-semibold text-zinc-950">
               <span>PAGE II · PLOT CONSTELLATION</span>
-              <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] text-indigo-700">
+              <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[9px] text-zinc-800">
                 Interactive
               </span>
             </div>
 
             {/* Interactive SVG constellation */}
-            <svg viewBox="0 0 100 90" className="my-1 h-28 w-full rounded-lg bg-indigo-950 p-1">
+            <svg viewBox="0 0 100 90" className="my-1 h-28 w-full rounded-lg bg-black p-1">
               {CONSTELLATION_EDGES.map(([fromId, toId]) => {
                 const from = CONSTELLATION_NODES.find((n) => n.id === fromId);
                 const to = CONSTELLATION_NODES.find((n) => n.id === toId);
@@ -494,7 +519,7 @@ function StarryOpeningBook({ project }) {
                     y1={from.y}
                     x2={to.x}
                     y2={to.y}
-                    stroke={isConnected ? '#C084FC' : '#6366F1'}
+                    stroke={isConnected ? '#FFFFFF' : '#71717A'}
                     strokeOpacity={isConnected ? 0.95 : 0.45}
                     strokeWidth={isConnected ? 1.4 : 0.8}
                   />
@@ -512,13 +537,13 @@ function StarryOpeningBook({ project }) {
                       cx={node.x}
                       cy={node.y}
                       r={selected ? 5.5 : 3.6}
-                      fill={selected ? '#F8FAFC' : '#C084FC'}
+                      fill={selected ? '#FFFFFF' : '#A1A1AA'}
                     />
                     <text
                       x={node.x}
                       y={node.y - 7}
                       textAnchor="middle"
-                      fill="#E9D5FF"
+                      fill="#E4E4E7"
                       fontSize="5.5"
                       fontFamily="JetBrains Mono, monospace"
                     >
@@ -529,7 +554,7 @@ function StarryOpeningBook({ project }) {
               })}
             </svg>
 
-            <div className="rounded border border-indigo-200 bg-indigo-50 px-2 py-1 text-[10px] text-indigo-950">
+            <div className="rounded border border-zinc-300 bg-white px-2 py-1 text-[10px] text-zinc-950">
               <span className="font-semibold">{selectedNode.label}:</span> {selectedNode.arc}
             </div>
           </div>
@@ -537,9 +562,9 @@ function StarryOpeningBook({ project }) {
       </div>
 
       {/* Footer note */}
-      <div className="relative z-10 flex items-center justify-between text-[10px] text-purple-200/75">
+      <div className="relative z-10 flex items-center justify-between text-[10px] text-zinc-300/75">
         <span>Click constellation stars to inspect plot links</span>
-        <span>Purple &amp; White Starry Theme</span>
+        <span>Monochrome Starry Theme</span>
       </div>
     </div>
   );
@@ -559,6 +584,7 @@ export default function RuntimeSwitcher({
   const [internalService, setInternalService] = useState('android-runtime.service');
   const activeService = activeServiceProp ?? internalService;
   const [androidIndex, setAndroidIndex] = useState(0);
+  const [screenshotIndex, setScreenshotIndex] = useState(0);
 
   const sourceProjects = projectsProp ?? defaultProjects;
   const androidProjects = useMemo(
@@ -574,6 +600,12 @@ export default function RuntimeSwitcher({
   if (progress < 0.85 || progress >= 0.94) return null;
 
   const currentAndroid = androidProjects[androidIndex] ?? androidProjects[0];
+  const currentScreenshots = currentAndroid?.screenshots?.length
+    ? currentAndroid.screenshots
+    : currentAndroid?.screenshot
+      ? [currentAndroid.screenshot]
+      : [];
+  const selectAndroidProject = (index) => { setAndroidIndex(index); setScreenshotIndex(0); };
   const changeService = (serviceName) => {
     setInternalService(serviceName);
     onServiceChange?.(serviceName);
@@ -581,11 +613,12 @@ export default function RuntimeSwitcher({
 
   const renderAndroidMock = (project) => {
     if (!project) return null;
-    if (project.screenshot) {
+    const images = project.screenshots?.length ? project.screenshots : project.screenshot ? [project.screenshot] : [];
+    if (images.length) {
       return (
         <img
-          src={project.screenshot}
-          alt={project.title}
+          src={images[screenshotIndex % images.length]}
+          alt={`${project.title} app screen ${screenshotIndex + 1}`}
           className="h-full w-full object-cover"
         />
       );
@@ -601,7 +634,7 @@ export default function RuntimeSwitcher({
       className="flex h-full w-full flex-col overflow-hidden bg-terminal font-mono text-ink"
     >
       {/* Service tab header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/15 bg-space/85 px-3 py-2 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-400/15 bg-space/85 px-3 py-2 sm:px-5">
         <div className="flex flex-wrap items-center gap-1.5">
           {['android-runtime.service', 'web-deployments.service'].map((serviceName) => {
             const active = activeService === serviceName;
@@ -613,7 +646,7 @@ export default function RuntimeSwitcher({
                 className={`rounded-md border px-2.5 py-1 text-[10px] transition sm:text-[11px] ${
                   active
                     ? 'border-electric/60 bg-electric/15 text-electric'
-                    : 'border-slate-400/20 bg-terminal text-muted hover:text-ink'
+                    : 'border-zinc-400/20 bg-terminal text-muted hover:text-ink'
                 }`}
               >
                 {serviceName}
@@ -651,26 +684,29 @@ export default function RuntimeSwitcher({
                   {currentAndroid?.stack.map((item) => (
                     <span
                       key={item}
-                      className="rounded border border-slate-400/20 bg-space/80 px-2 py-0.5 text-[10px] text-ink/90"
+                      className="rounded border border-zinc-400/20 bg-space/80 px-2 py-0.5 text-[10px] text-ink/90"
                     >
                       {item}
                     </span>
                   ))}
                 </div>
+                <div className="mt-3 flex flex-wrap gap-3 font-mono text-[10px]">
+                  {currentAndroid?.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-200 underline decoration-zinc-600 underline-offset-2 hover:decoration-white">{link.label}<ArrowUpRight className="h-3 w-3" /></a>)}
+                </div>
               </div>
 
               {/* Carousel navigation */}
-              <div className="space-y-2 border-t border-slate-400/15 pt-3">
+              <div className="space-y-2 border-t border-zinc-400/15 pt-3">
                 <div className="flex flex-wrap gap-1.5">
                   {androidProjects.map((proj, idx) => (
                     <button
                       key={proj.id}
                       type="button"
-                      onClick={() => setAndroidIndex(idx)}
+                      onClick={() => selectAndroidProject(idx)}
                       className={`rounded-md border px-2.5 py-1 text-[10px] transition ${
                         idx === androidIndex
                           ? 'border-terminalGreen/50 bg-terminalGreen/15 text-terminalGreen'
-                          : 'border-slate-400/20 bg-space/60 text-muted hover:text-ink'
+                          : 'border-zinc-400/20 bg-space/60 text-muted hover:text-ink'
                       }`}
                     >
                       {proj.title}
@@ -682,10 +718,8 @@ export default function RuntimeSwitcher({
                   <button
                     type="button"
                     aria-label="Previous Android preview"
-                    onClick={() =>
-                      setAndroidIndex((idx) => (idx - 1 + androidProjects.length) % androidProjects.length)
-                    }
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-400/25 bg-space px-2.5 py-1 text-[10px] text-ink hover:border-electric/50"
+                    onClick={() => selectAndroidProject((androidIndex - 1 + androidProjects.length) % androidProjects.length)}
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-400/25 bg-space px-2.5 py-1 text-[10px] text-ink hover:border-electric/50"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Prev
@@ -693,8 +727,8 @@ export default function RuntimeSwitcher({
                   <button
                     type="button"
                     aria-label="Next Android preview"
-                    onClick={() => setAndroidIndex((idx) => (idx + 1) % androidProjects.length)}
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-400/25 bg-space px-2.5 py-1 text-[10px] text-ink hover:border-electric/50"
+                    onClick={() => selectAndroidProject((androidIndex + 1) % androidProjects.length)}
+                    className="inline-flex items-center gap-1 rounded-md border border-zinc-400/25 bg-space px-2.5 py-1 text-[10px] text-ink hover:border-electric/50"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -704,20 +738,25 @@ export default function RuntimeSwitcher({
             </div>
 
             {/* Right interactive phone bezel */}
-            <div className="flex items-center justify-center">
-              <div className="relative h-[280px] w-[195px] overflow-hidden rounded-[26px] border-[3px] border-slate-500/45 bg-space p-1.5 shadow-[0_0_30px_rgba(56,189,248,0.12)] sm:h-[310px] sm:w-[215px]">
-                <div className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-slate-700" aria-hidden="true" />
-                <div className="h-[calc(100%-10px)] w-full overflow-hidden rounded-[18px] border border-slate-400/15">
+            <div className="flex flex-col items-center justify-center gap-2">
+              <div className="relative h-[280px] w-[195px] overflow-hidden rounded-[26px] border-[3px] border-zinc-500/45 bg-black p-1.5 shadow-[0_0_30px_rgba(255,255,255,0.08)] sm:h-[310px] sm:w-[215px]">
+                <div className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-zinc-700" aria-hidden="true" />
+                <div className="h-[calc(100%-10px)] w-full overflow-hidden rounded-[18px] border border-zinc-400/15">
                   {renderAndroidMock(currentAndroid)}
                 </div>
               </div>
+              {currentScreenshots.length > 1 && <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
+                <button type="button" aria-label="Previous app screenshot" onClick={() => setScreenshotIndex((index) => (index - 1 + currentScreenshots.length) % currentScreenshots.length)} className="rounded border border-zinc-700 px-2 py-1 hover:border-white">‹</button>
+                <span>SCREEN {screenshotIndex + 1} / {currentScreenshots.length}</span>
+                <button type="button" aria-label="Next app screenshot" onClick={() => setScreenshotIndex((index) => (index + 1) % currentScreenshots.length)} className="rounded border border-zinc-700 px-2 py-1 hover:border-white">›</button>
+              </div>}
             </div>
           </div>
         ) : (
           <div className="grid h-full grid-cols-1 gap-4 md:grid-cols-[0.8fr_1.4fr]">
             <div className="flex flex-col justify-between space-y-3">
               <div>
-                <div className="text-[10px] tracking-[0.14em] text-purple-300">
+                <div className="text-[10px] tracking-[0.14em] text-zinc-300">
                   WEB DEPLOYMENT // VERCEL + SUPABASE
                 </div>
                 <h2 className="mt-1.5 font-sans text-lg font-semibold text-ink sm:text-xl">
@@ -730,20 +769,24 @@ export default function RuntimeSwitcher({
                   {webProject.stack.map((item) => (
                     <span
                       key={item}
-                      className="rounded border border-purple-300/25 bg-purple-950/40 px-2 py-0.5 text-[10px] text-purple-100"
+                      className="rounded border border-zinc-600/50 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-100"
                     >
                       {item}
                     </span>
                   ))}
                 </div>
+                <div className="mt-3 flex flex-wrap gap-3 font-mono text-[10px]">
+                  {webProject.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-200 underline decoration-zinc-600 underline-offset-2 hover:decoration-white">{link.label}<ArrowUpRight className="h-3 w-3" /></a>)}
+                  <a href={PROFILE_CONFIG.previousPortfolioUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-400 underline decoration-zinc-700 underline-offset-2 hover:text-white hover:decoration-white">Previous portfolio<ArrowUpRight className="h-3 w-3" /></a>
+                </div>
               </div>
 
-              <div className="rounded-lg border border-slate-400/15 bg-space/70 p-2.5 text-[10px] text-muted">
+              <div className="rounded-lg border border-zinc-400/15 bg-space/70 p-2.5 text-[10px] text-muted">
                 Interactive 3D opening-book preview rendered natively in React &amp; Tailwind CSS.
               </div>
             </div>
 
-            <StarryOpeningBook project={webProject} />
+            <LiveWebsitePreview project={webProject} />
           </div>
         )}
       </div>

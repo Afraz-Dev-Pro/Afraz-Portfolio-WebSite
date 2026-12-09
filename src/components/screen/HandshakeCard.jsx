@@ -147,7 +147,7 @@ export default function HandshakeCard({
       className="flex h-full w-full flex-col overflow-hidden bg-terminal font-mono text-ink"
     >
       {/* SSH/PGP Handshake Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/15 bg-space/90 px-3 py-2 text-[10px] sm:px-5 sm:text-[11px]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-400/15 bg-space/90 px-3 py-2 text-[10px] sm:px-5 sm:text-[11px]">
         <div className="flex items-center gap-2">
           <Lock className="h-3.5 w-3.5 shrink-0 text-terminalGreen" />
           <span className="tracking-wide text-ink">
@@ -171,7 +171,7 @@ export default function HandshakeCard({
         {/* Left column: Identity & One-Click Copy Channels */}
         <section
           aria-label="Verified identity and contact channels"
-          className="flex flex-col justify-between gap-3 rounded-xl border border-slate-400/20 bg-space/75 p-3.5 sm:p-4"
+          className="flex flex-col justify-between gap-3 rounded-xl border border-zinc-400/20 bg-space/75 p-3.5 sm:p-4"
         >
           <div>
             <div className="flex items-center justify-between text-[10px] tracking-[0.14em] text-electric">
@@ -179,7 +179,7 @@ export default function HandshakeCard({
               <span className="text-terminalGreen">HOST: AFRAZ.SYS</span>
             </div>
 
-            <div className="mt-2 rounded-lg border border-slate-400/15 bg-terminal/80 p-3">
+            <div className="mt-2 rounded-lg border border-zinc-400/15 bg-terminal/80 p-3">
               <div className="font-sans text-base font-semibold text-ink sm:text-lg">
                 {config.name}
               </div>
@@ -196,7 +196,7 @@ export default function HandshakeCard({
                 )}
               </div>
 
-              <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-400/20 bg-terminal px-3 py-2">
+              <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-400/20 bg-terminal px-3 py-2">
                 <div className="flex min-w-0 items-center gap-2 text-[11px]">
                   <Mail className="h-3.5 w-3.5 shrink-0 text-electric" />
                   {emailConfigured ? (
@@ -224,10 +224,10 @@ export default function HandshakeCard({
                   onClick={() => handleCopy('email', 'Email address', config.email)}
                   className={`inline-flex shrink-0 items-center gap-1 rounded border px-2 py-1 text-[10px] transition ${
                     !emailConfigured
-                      ? 'cursor-not-allowed border-slate-400/15 text-slate-500'
+                      ? 'cursor-not-allowed border-zinc-400/15 text-zinc-500'
                       : copiedId === 'email'
                         ? 'border-terminalGreen/60 bg-terminalGreen/15 text-terminalGreen'
-                        : 'border-slate-400/25 bg-space text-ink hover:border-electric/60 hover:text-electric'
+                        : 'border-zinc-400/25 bg-space text-ink hover:border-electric/60 hover:text-electric'
                   }`}
                 >
                   {copiedId === 'email' ? (
@@ -260,7 +260,7 @@ export default function HandshakeCard({
                   return (
                     <div
                       key={key}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-400/15 bg-terminal/70 px-2.5 py-1.5 text-[11px]"
+                      className="flex items-center justify-between gap-2 rounded-lg border border-zinc-400/15 bg-terminal/70 px-2.5 py-1.5 text-[11px]"
                     >
                       <a
                         href={href}
@@ -281,7 +281,7 @@ export default function HandshakeCard({
                         className={`inline-flex shrink-0 items-center gap-1 rounded border px-2 py-0.5 text-[10px] transition ${
                           isCopied
                             ? 'border-terminalGreen/60 bg-terminalGreen/15 text-terminalGreen'
-                            : 'border-slate-400/25 bg-space text-ink hover:border-electric/60 hover:text-electric'
+                            : 'border-zinc-400/25 bg-space text-ink hover:border-electric/60 hover:text-electric'
                         }`}
                       >
                         {isCopied ? (
@@ -313,7 +313,7 @@ export default function HandshakeCard({
         {/* Right column: Web3Forms Message Dispatch */}
         <section
           aria-label="Encrypted message dispatch form"
-          className="flex flex-col justify-between rounded-xl border border-slate-400/20 bg-space/75 p-3.5 sm:p-4"
+          className="flex flex-col justify-between rounded-xl border border-zinc-400/20 bg-space/75 p-3.5 sm:p-4"
         >
           <div>
             <div className="flex items-center justify-between text-[10px] tracking-[0.14em] text-electric">
@@ -354,7 +354,7 @@ export default function HandshakeCard({
                   value={formState.name}
                   onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Your name or handle"
-                  className="mt-1 w-full rounded-md border border-slate-400/25 bg-terminal px-2.5 py-1.5 text-xs text-ink placeholder:text-slate-500 focus:border-electric focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-zinc-400/25 bg-terminal px-2.5 py-1.5 text-xs text-ink placeholder:text-zinc-500 focus:border-electric focus:outline-none"
                 />
               </div>
 
@@ -370,7 +370,7 @@ export default function HandshakeCard({
                   value={formState.email}
                   onChange={(e) => setFormState((prev) => ({ ...prev, email: e.target.value }))}
                   placeholder="you@domain.com"
-                  className="mt-1 w-full rounded-md border border-slate-400/25 bg-terminal px-2.5 py-1.5 text-xs text-ink placeholder:text-slate-500 focus:border-electric focus:outline-none"
+                  className="mt-1 w-full rounded-md border border-zinc-400/25 bg-terminal px-2.5 py-1.5 text-xs text-ink placeholder:text-zinc-500 focus:border-electric focus:outline-none"
                 />
               </div>
 
@@ -386,7 +386,7 @@ export default function HandshakeCard({
                   value={formState.message}
                   onChange={(e) => setFormState((prev) => ({ ...prev, message: e.target.value }))}
                   placeholder="Project inquiry, collaboration, or security discussion..."
-                  className="mt-1 w-full resize-none rounded-md border border-slate-400/25 bg-terminal px-2.5 py-1.5 text-xs text-ink placeholder:text-slate-500 focus:border-electric focus:outline-none"
+                  className="mt-1 w-full resize-none rounded-md border border-zinc-400/25 bg-terminal px-2.5 py-1.5 text-xs text-ink placeholder:text-zinc-500 focus:border-electric focus:outline-none"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export default function HandshakeCard({
                 aria-busy={submitStatus === 'submitting'}
                 className={`inline-flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-xs font-medium transition ${
                   !web3KeyConfigured
-                    ? 'cursor-not-allowed border-slate-400/20 bg-terminal text-slate-500'
+                    ? 'cursor-not-allowed border-zinc-400/20 bg-terminal text-zinc-500'
                     : submitStatus === 'submitting'
                       ? 'cursor-wait border-electric/40 bg-electric/15 text-electric'
                       : 'border-terminalGreen/60 bg-terminalGreen/15 text-terminalGreen hover:bg-terminalGreen/25'

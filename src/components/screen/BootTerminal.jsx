@@ -2,10 +2,10 @@ import { useScrollContext } from '../../context/ScrollContext.jsx';
 import { PROFILE_CONFIG, terminalBootLines } from '../../data/portfolioData.js';
 
 const SOCIAL_LINE_MAP = [
-  { token: 'GITHUB.COM/AFRAZ', key: 'github' },
-  { token: 'LINKEDIN.COM/IN/AFRAZ', key: 'linkedin' },
-  { token: 'LEETCODE.COM/U/AFRAZ', key: 'leetcode' },
-  { token: 'CODEFORCES.COM/PROFILE/AFRAZ', key: 'codeforces' },
+  { token: 'GITHUB.COM/AFRAZ-DEV-PRO', key: 'github' },
+  { token: 'LINKEDIN.COM/IN/AFRAZ-AHAMED-94601442B/', key: 'linkedin' },
+  { token: 'LEETCODE.COM/U/XCA0MYVMUZ/', key: 'leetcode' },
+  { token: 'CODEFORCES.COM/PROFILE/AFRAZVONLIFA', key: 'codeforces' },
 ];
 
 function renderHighlightedSegments(text, keyPrefix) {

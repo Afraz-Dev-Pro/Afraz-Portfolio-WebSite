@@ -18,13 +18,13 @@ const RELEASE_META = {
     hash: '7c3e10b',
     label: 'v2.4-release',
     branchRail: '*',
-    tone: 'cyan',
+    tone: 'neutral',
   },
   afraga: {
     hash: '5b8d42a',
     label: 'v1.8-fork',
     branchRail: '|\\',
-    tone: 'purple',
+    tone: 'neutral',
   },
   'cyber-linux-lab': {
     hash: '3e1f90d',
@@ -52,12 +52,10 @@ function getLabelClasses(tone) {
   switch (tone) {
     case 'green':
       return 'border-terminalGreen/50 bg-terminalGreen/15 text-terminalGreen';
-    case 'cyan':
-      return 'border-electric/50 bg-electric/15 text-electric';
-    case 'purple':
-      return 'border-indigo-400/50 bg-indigo-400/15 text-indigo-300';
+    case 'neutral':
+      return 'border-zinc-300/40 bg-zinc-300/10 text-zinc-200';
     default:
-      return 'border-slate-400/35 bg-slate-400/10 text-ink';
+      return 'border-zinc-400/35 bg-zinc-400/10 text-ink';
   }
 }
 
@@ -182,7 +180,7 @@ export default function GitReleaseLog({
       className="flex h-full w-full flex-col overflow-hidden bg-terminal font-mono text-ink"
     >
       {/* Terminal command bar */}
-      <div className="flex items-center justify-between border-b border-slate-400/15 bg-space/80 px-4 py-2 text-[11px] sm:px-6">
+      <div className="flex items-center justify-between border-b border-zinc-400/15 bg-space/80 px-4 py-2 text-[11px] sm:px-6">
         <div className="flex items-center gap-2 text-ink">
           <GitBranch className="h-3.5 w-3.5 text-terminalGreen" />
           <span>git log --graph --decorate --oneline</span>
@@ -202,33 +200,32 @@ export default function GitReleaseLog({
             const isScrollFocused = index === activeCommitIndex;
 
             return (
-              <button
+              <div
                 key={project.id}
-                type="button"
-                onClick={() => setSelectedId(project.id)}
-                className={`group flex w-full items-stretch gap-2.5 rounded-lg border px-2.5 py-2 text-left transition ${
+                className={`group rounded-lg border transition ${
                   isSelected
                     ? 'border-electric/50 bg-electric/10'
                     : isScrollFocused
-                      ? 'border-slate-400/30 bg-space/75'
-                      : 'border-slate-400/10 bg-space/45 hover:border-slate-400/30 hover:bg-space/70'
+                      ? 'border-zinc-400/30 bg-space/75'
+                      : 'border-zinc-400/10 bg-space/45 hover:border-zinc-400/30 hover:bg-space/70'
                 }`}
               >
+              <button type="button" onClick={() => setSelectedId(project.id)} aria-label={`Select ${project.title} release`} className="flex w-full items-stretch gap-2.5 px-2.5 py-2 text-left">
                 {/* Graph rail */}
                 <div className="flex w-7 shrink-0 flex-col items-center pt-0.5 text-[11px] leading-none">
                   <span
                     className={`font-semibold ${
                       meta.tone === 'green'
                         ? 'text-terminalGreen'
-                        : meta.tone === 'cyan'
-                          ? 'text-electric'
-                          : 'text-indigo-300'
+                        : meta.tone === 'neutral'
+                          ? 'text-zinc-200'
+                          : 'text-ink'
                     }`}
                   >
                     {meta.branchRail}
                   </span>
                   {index < visibleProjects.length - 1 && (
-                    <span className="mt-1 h-full w-px bg-slate-600/70" aria-hidden="true" />
+                    <span className="mt-1 h-full w-px bg-zinc-600/70" aria-hidden="true" />
                   )}
                 </div>
 
@@ -242,7 +239,7 @@ export default function GitReleaseLog({
                       <GitCommit className="h-2.5 w-2.5" />
                       ({meta.label})
                     </span>
-                    <span className="rounded border border-slate-400/20 bg-terminal px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-muted">
+                    <span className="rounded border border-zinc-400/20 bg-terminal px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-muted">
                       {project.kind}
                     </span>
                   </div>
@@ -259,7 +256,7 @@ export default function GitReleaseLog({
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="rounded bg-slate-800/80 px-1.5 py-0.5 text-[9px] text-ink/85"
+                        className="rounded bg-zinc-800/80 px-1.5 py-0.5 text-[9px] text-ink/85"
                       >
                         {tech}
                       </span>
@@ -267,12 +264,16 @@ export default function GitReleaseLog({
                   </div>
                 </div>
               </button>
+              {project.links?.length > 0 && <div className="ml-10 flex flex-wrap gap-x-3 gap-y-1 px-2.5 pb-2 font-mono text-[9px]">
+                {project.links.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className="inline-flex items-center gap-0.5 text-muted underline decoration-white/20 underline-offset-2 transition hover:text-ink hover:decoration-white/70">{link.label}<ArrowUpRight className="h-2.5 w-2.5" /></a>)}
+              </div>}
+              </div>
             );
           })}
         </div>
 
         {/* Telemetry cards column */}
-        <aside className="flex flex-col justify-between gap-2.5 border-t border-slate-400/15 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
+        <aside className="flex flex-col justify-between gap-2.5 border-t border-zinc-400/15 pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-4">
           <div>
             <div className="mb-2 flex items-center justify-between text-[10px] tracking-[0.14em] text-muted">
               <span className="flex items-center gap-1.5">
@@ -292,7 +293,7 @@ export default function GitReleaseLog({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block rounded-lg border border-slate-400/20 bg-space/75 p-3 transition hover:border-electric/50 hover:bg-space"
+                  className="block rounded-lg border border-zinc-400/20 bg-space/75 p-3 transition hover:border-electric/50 hover:bg-space"
                 >
                   <div className="flex items-center justify-between">
                     <span className={`text-[11px] font-medium uppercase tracking-wider ${accent}`}>
@@ -312,7 +313,7 @@ export default function GitReleaseLog({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-400/15 bg-space/50 p-2.5 text-[10px] leading-relaxed text-muted">
+          <div className="rounded-lg border border-zinc-400/15 bg-space/50 p-2.5 text-[10px] leading-relaxed text-muted">
             <span className="text-electric">note:</span> LeetCode browser GraphQL is intentionally
             disabled (CORS); GitHub REST &amp; Codeforces refresh silently with automatic fallback.
           </div>

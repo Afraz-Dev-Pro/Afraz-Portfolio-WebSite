@@ -2,30 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; font-family: Inter, sans-serif; background: #060911; color: #E2E8F0; font-synthesis: none; text-rendering: optimizeLegibility; }
+:root { color-scheme: dark; font-family: Inter, sans-serif; background: #000000; color: #E2E8F0; font-synthesis: none; text-rendering: optimizeLegibility; }
 * { box-sizing: border-box; }
-html { background: #060911; scroll-behavior: auto; }
+html { background: #000000; scroll-behavior: auto; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, a { font: inherit; }
-::selection { color: #060911; background: #38BDF8; }
+::selection { color: #000000; background: #E5E5E5; }
 #portfolio-scroll { position: relative; height: 800vh; }
-#portfolio-stage { position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #101a2b 0%, #060911 62%); }
+#portfolio-stage { position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #080808 0%, #000000 62%); }
 .scene-canvas { position: absolute !important; inset: 0; }
 .scene-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #94A3B8; font: 12px 'JetBrains Mono', monospace; }
-.mobile-scene { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #111e31 0%, #060911 68%); touch-action: pan-y; }
-.mobile-scene-grid { position: absolute; inset: 0; opacity: .22; background-image: linear-gradient(rgba(56,189,248,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,.12) 1px, transparent 1px); background-size: 34px 34px; mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 74%, transparent); }
-.mobile-scene-glow { position: absolute; left: 50%; top: 48%; width: 85vw; height: 55vw; max-width: 440px; max-height: 290px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(56,189,248,.14), rgba(99,102,241,.06) 43%, transparent 72%); filter: blur(20px); }
+.mobile-scene { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #080808 0%, #000000 68%); touch-action: pan-y; }
+.mobile-scene-grid { position: absolute; inset: 0; opacity: .22; background-image: linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px); background-size: 34px 34px; mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 74%, transparent); }
+.mobile-scene-glow { position: absolute; left: 50%; top: 48%; width: 85vw; height: 55vw; max-width: 440px; max-height: 290px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.10), rgba(255,255,255,.025) 43%, transparent 72%); filter: blur(20px); }
 .mobile-laptop-art { position: absolute; left: 50%; top: 49%; width: min(84vw, 460px); height: min(40vh, 310px); transform-origin: 50% 55%; transform-style: preserve-3d; will-change: transform, opacity; transition: opacity 120ms linear; }
-.mobile-laptop-screen { position: absolute; z-index: 2; left: 10%; top: 0; width: 80%; height: 68%; padding: 7px; border: 1px solid #64748b99; border-radius: 12px 12px 5px 5px; background: linear-gradient(145deg, #273247, #090d16 30%, #141b29); box-shadow: 0 0 26px rgba(56,189,248,.14), inset 0 0 0 1px #ffffff12; transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform; transition: transform 120ms linear; }
-.mobile-screen-glass { display: grid; width: 100%; height: 100%; place-content: center; gap: 8px; border: 1px solid #38bdf833; border-radius: 6px; background: radial-gradient(ellipse at 48% 40%, #14263d, #070b13 74%); color: #e2e8f0; font: 600 clamp(12px, 4vw, 19px) 'JetBrains Mono', monospace; letter-spacing: .12em; text-align: center; box-shadow: inset 0 0 24px #38bdf80b; }
-.mobile-screen-glass i { display: block; width: 28px; height: 2px; margin: 0 auto; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
-.mobile-cyan { color: #38bdf8; }
-.mobile-camera-dot { position: absolute; left: 50%; top: 3px; width: 3px; height: 3px; transform: translateX(-50%); border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
-.mobile-laptop-deck { position: absolute; z-index: 3; left: 0; top: 64%; width: 100%; height: 31%; border: 1px solid #8291aa77; border-radius: 4px 4px 13px 13px; background: linear-gradient(170deg, #344052, #151c29 22%, #090d16 84%); box-shadow: 0 15px 22px #0008, inset 0 1px #ffffff24; transform-origin: 50% 0; will-change: transform; transition: transform 120ms linear; }
-.mobile-key-grid { position: absolute; left: 10%; top: 14%; width: 80%; height: 48%; border-radius: 3px; background: repeating-linear-gradient(90deg, #a5b4fc17 0 2px, transparent 2px 8%), repeating-linear-gradient(0deg, #38bdf81c 0 2px, transparent 2px 7px); box-shadow: 0 0 12px #38bdf80b; }
-.mobile-trackpad { position: absolute; left: 39%; bottom: 10%; width: 22%; height: 20%; border: 1px solid #94a3b833; border-radius: 3px; background: #06091166; }
-.mobile-deck-edge { position: absolute; left: 36%; bottom: -5px; width: 28%; height: 3px; border-radius: 0 0 4px 4px; background: #38bdf844; }
-.mobile-laptop-shadow { position: absolute; left: 8%; right: 8%; bottom: 0; height: 10px; border-radius: 50%; background: #38bdf80b; filter: blur(7px); }
+.mobile-laptop-screen { position: absolute; z-index: 2; left: 10%; top: 0; width: 80%; height: 68%; padding: 7px; border: 1px solid #66666699; border-radius: 12px 12px 5px 5px; background: linear-gradient(145deg, #222222, #000000 30%, #111111); box-shadow: 0 0 26px rgba(255,255,255,.10), inset 0 0 0 1px #ffffff12; transform-origin: 50% 100%; transform-style: preserve-3d; will-change: transform; transition: transform 120ms linear; }
+.mobile-screen-glass { display: grid; width: 100%; height: 100%; place-content: center; gap: 8px; border: 1px solid #ffffff33; border-radius: 6px; background: radial-gradient(ellipse at 48% 40%, #111111, #000000 74%); color: #e2e8f0; font: 600 clamp(12px, 4vw, 19px) 'JetBrains Mono', monospace; letter-spacing: .12em; text-align: center; box-shadow: inset 0 0 24px #e5e5e50b; }
+.mobile-screen-glass i { display: block; width: 28px; height: 2px; margin: 0 auto; background: #e5e5e5; box-shadow: 0 0 10px #e5e5e5; }
+.mobile-neutral { color: #e5e5e5; }
+.mobile-camera-dot { position: absolute; left: 50%; top: 3px; width: 3px; height: 3px; transform: translateX(-50%); border-radius: 50%; background: #e5e5e5; box-shadow: 0 0 6px #e5e5e5; }
+.mobile-laptop-deck { position: absolute; z-index: 3; left: 0; top: 64%; width: 100%; height: 31%; border: 1px solid #77777777; border-radius: 4px 4px 13px 13px; background: linear-gradient(170deg, #333333, #171717 22%, #000000 84%); box-shadow: 0 15px 22px #0008, inset 0 1px #ffffff24; transform-origin: 50% 0; will-change: transform; transition: transform 120ms linear; }
+.mobile-key-grid { position: absolute; left: 10%; top: 14%; width: 80%; height: 48%; border-radius: 3px; background: repeating-linear-gradient(90deg, #ffffff17 0 2px, transparent 2px 8%), repeating-linear-gradient(0deg, #e5e5e51c 0 2px, transparent 2px 7px); box-shadow: 0 0 12px #e5e5e50b; }
+.mobile-trackpad { position: absolute; left: 39%; bottom: 10%; width: 22%; height: 20%; border: 1px solid #ffffff33; border-radius: 3px; background: #00000066; }
+.mobile-deck-edge { position: absolute; left: 36%; bottom: -5px; width: 28%; height: 3px; border-radius: 0 0 4px 4px; background: #e5e5e544; }
+.mobile-laptop-shadow { position: absolute; left: 8%; right: 8%; bottom: 0; height: 10px; border-radius: 50%; background: #e5e5e50b; filter: blur(7px); }
 .mobile-hardware-tag { position: absolute; z-index: 4; left: 50%; top: 50%; display: inline-flex; align-items: center; gap: 5px; max-width: 48vw; padding: 5px 7px; border: 1px solid; border-radius: 5px; background: rgba(6,9,17,.92); font: 8px 'JetBrains Mono', monospace; white-space: nowrap; will-change: transform, opacity; transition: opacity 100ms linear; }
 .mobile-tag-dot { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; }
 .mobile-part-gpu { margin-left: -44%; margin-top: 12%; }
