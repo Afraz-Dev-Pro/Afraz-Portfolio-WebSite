@@ -13,9 +13,10 @@ Phases 1–10 are implemented. Blender MCP was not available, so the procedural 
 - `src/context/ScrollContext.jsx` — shared progress, active act, and navigation helper.
 - `src/data/portfolioData.js` — `PROFILE_CONFIG` (education, stack, social handles, email, and form key), five projects, terminal copy, component specs, and fallback telemetry.
 - `src/components/HeroHUD.jsx` — minimal idle-act HUD (0%–15% scroll) showing identity, education, location, core stack, social links, and quick-jump scroll actions.
-- `src/components/canvas/LaptopScene.jsx` — mobile breakpoint switch between WebGL and CSS fallback; desktop canvas, lights, fog, adaptive DPR, and suspense fallback.
+- `src/components/canvas/LaptopScene.jsx` — mobile breakpoint switch between WebGL and CSS fallback; desktop Canvas uses ACES filmic tone mapping, adaptive DPR, softbox environment reflections, contact shadows, rim lights, fog, and a Suspense fallback.
 - `src/components/canvas/MobileExplodedFallback.jsx` — lightweight pointer-parallax laptop illustration and scroll-driven 2D hardware dispersion for viewports narrower than 768px.
-- `src/components/canvas/ExplodedLaptop.jsx` — procedural assembly, pointer parallax, scroll animation, and optional GLB loader.
+- `src/components/canvas/ExplodedLaptop.jsx` — detailed procedural assembly with instanced keyboard keys, chassis vents, PCB components, fan blades, memory/SSD contacts, swept heatpipes and heatsink fins; pointer parallax, scroll animation, and optional GLB loader. Keeps the existing 15% hero, 15–45% exploded, and 45–60% display fly-in timing.
+- `src/utils/pbrTextures.js` — zero-dependency CanvasTexture generator for brushed metal, etched PCB, carbon weave, chip labels, roughness, bump, and emissive maps; the procedural rig disposes its maps on unmount.
 - `src/components/canvas/HardwareHotspots.jsx` — hardware callout pins anchored to their named assembly objects, with hover pull-forward and specs.
 - `src/components/screen/ScreenDisplay.jsx` — crisp fixed 2D overlay bezel, crossfading at 58–60%; mounts BootTerminal, GitReleaseLog, RuntimeSwitcher, HandshakeCard, and InteractivePrompt from 60%–100% with transitions.
 - `src/components/screen/BootTerminal.jsx` — implemented for 60%–75% scroll; progressively reveals `terminalBootLines` with clickable `PROFILE_CONFIG.socials` links and exact color tokens.
