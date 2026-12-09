@@ -9,10 +9,10 @@ body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, a { font: inherit; }
 ::selection { color: #000000; background: #E5E5E5; }
 #portfolio-scroll { position: relative; height: 800vh; }
-#portfolio-stage { position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #080808 0%, #000000 62%); }
+#portfolio-stage { position: sticky; top: 0; height: 100vh; width: 100%; overflow: hidden; background: #000000; }
 .scene-canvas { position: absolute !important; inset: 0; }
 .scene-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #94A3B8; font: 12px 'JetBrains Mono', monospace; }
-.mobile-scene { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #080808 0%, #000000 68%); touch-action: pan-y; }
+.mobile-scene { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #000000; touch-action: pan-y; }
 .mobile-scene-grid { position: absolute; inset: 0; opacity: .22; background-image: linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px); background-size: 34px 34px; mask-image: linear-gradient(to bottom, transparent, #000 24%, #000 74%, transparent); }
 .mobile-scene-glow { position: absolute; left: 50%; top: 48%; width: 85vw; height: 55vw; max-width: 440px; max-height: 290px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.10), rgba(255,255,255,.025) 43%, transparent 72%); filter: blur(20px); }
 .mobile-laptop-art { position: absolute; left: 50%; top: 49%; width: min(84vw, 460px); height: min(40vh, 310px); transform-origin: 50% 55%; transform-style: preserve-3d; will-change: transform, opacity; transition: opacity 120ms linear; }
