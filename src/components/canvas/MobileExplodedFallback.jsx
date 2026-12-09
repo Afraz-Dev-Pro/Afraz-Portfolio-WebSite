@@ -14,7 +14,7 @@ const clamp01 = (value) => Math.max(0, Math.min(1, value));
 /** Lightweight CSS 2D parallax scene used below the 768px viewport breakpoint. */
 export default function MobileExplodedFallback({ progress = 0 }) {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
-  const explode = clamp01((progress - 0.15) / 0.3);
+  const explode = clamp01((progress - 0.10) / 0.35);
   const zoom = clamp01((progress - 0.45) / 0.15);
   const hardwareFade = clamp01((progress - 0.45) / 0.15);
 
@@ -67,7 +67,7 @@ export default function MobileExplodedFallback({ progress = 0 }) {
           {part.name}
         </div>
       ))}
-      <div className="mobile-scene-caption">{progress < 0.15 ? 'SYSTEM ASSEMBLY // IDLE' : progress < 0.45 ? 'HARDWARE MAP // EXPLODED' : 'DISPLAY LINK // ACTIVE'}</div>
+      <div className="mobile-scene-caption">{progress < 0.10 ? 'SYSTEM ASSEMBLY // IDLE' : progress < 0.45 ? 'HARDWARE MAP // EXPLODED' : 'DISPLAY LINK // ACTIVE'}</div>
     </div>
   );
 }

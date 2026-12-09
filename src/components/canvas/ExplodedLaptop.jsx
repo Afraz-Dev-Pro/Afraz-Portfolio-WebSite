@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -185,7 +185,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
   const { scrollProgress } = useScrollContext();
   const fanRefs = useRef([]);
   useFrame((_, delta) => {
-    const isExploding = scrollProgress.current >= 0.15 && scrollProgress.current <= 0.45;
+    const isExploding = scrollProgress.current >= 0.10 && scrollProgress.current <= 0.45;
     fanRefs.current.forEach((fan) => {
       if (fan) fan.rotation.y = THREE.MathUtils.damp(fan.rotation.y, isExploding ? fan.rotation.y + delta * 7 : 0, 2.5, delta);
     });
@@ -326,21 +326,17 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
   );
 }
 
-function ImportedAssembly({ groupRef, partRefs }) {
-  const { scene: laptopScene } = useGLTF(MODEL_PATHS[0], DRACO_DECODER_PATH);
+function ImportedHardware({ partRefs }) {
   const { scene: gpuScene } = useGLTF(MODEL_PATHS[1], DRACO_DECODER_PATH);
   const { scene: motherboardScene } = useGLTF(MODEL_PATHS[2], DRACO_DECODER_PATH);
   const { scene: ramScene } = useGLTF(MODEL_PATHS[3], DRACO_DECODER_PATH);
   const { scene: ssdScene } = useGLTF(MODEL_PATHS[4], DRACO_DECODER_PATH);
   const { scene: hddScene } = useGLTF(MODEL_PATHS[5], DRACO_DECODER_PATH);
   const models = useMemo(() => {
-    const laptop = splitLaptop(laptopScene);
     const isBoardChip = (mesh) => /BoardChipsetM/i.test(mesh.name);
     const isMotherboard = (mesh) => !/BoardChipsetM|Ram[234]M|M2_/i.test(mesh.name);
     const mobo = fitAsset(motherboardScene, [1.52, 0.055, 1.12], [Math.PI / 2, 0, 0], isMotherboard);
     return {
-      ...laptop,
-      originalLaptop: laptopScene.clone(true),
       gpu: fitAsset(gpuScene, [0.72, 0.13, 0.36]),
       motherboard: mobo,
       cpu: fitAsset(motherboardScene, [0.36, 0.1, 0.36], [Math.PI / 2, 0, 0], isBoardChip),
@@ -348,13 +344,7 @@ function ImportedAssembly({ groupRef, partRefs }) {
       ssd: fitAsset(ssdScene, [0.64, 0.055, 0.16], [0, Math.PI / 2, 0]),
       hdd: fitAsset(hddScene, [0.42, 0.1, 0.32]),
     };
-  }, [laptopScene, gpuScene, motherboardScene, ramScene, ssdScene, hddScene]);
-
-  const keyboard = useRef();
-  const originalRig = useRef();
-  const detailedRig = useRef();
-  const bottom = useRef();
-  const screen = useRef();
+  }, [gpuScene, motherboardScene, ramScene, ssdScene, hddScene]);
   const motherboard = useRef();
   const gpu = useRef();
   const cpu = useRef();
@@ -362,20 +352,7 @@ function ImportedAssembly({ groupRef, partRefs }) {
   const ssd = useRef();
   const hdd = useRef();
   const cooling = useRef();
-  const { scrollProgress } = useScrollContext();
-
-  useEffect(() => () => {
-    const materials = new Set();
-    [models.body, models.lowerShell, models.display].forEach((group) => group.traverse((node) => {
-      if (node.isMesh) (Array.isArray(node.material) ? node.material : [node.material]).forEach((material) => materials.add(material));
-    }));
-    materials.forEach((material) => material.dispose());
-  }, [models]);
-
   useEffect(() => {
-    partRefs.current.Keyboard_Deck = keyboard.current;
-    partRefs.current.Bottom_Chassis = bottom.current;
-    partRefs.current.Lid_Screen = screen.current;
     partRefs.current.Motherboard_Core = motherboard.current;
     partRefs.current.GPU_RTX_4050 = gpu.current;
     partRefs.current.CPU_Chip = cpu.current;
@@ -385,36 +362,78 @@ function ImportedAssembly({ groupRef, partRefs }) {
     partRefs.current.Cooling_Pipes = cooling.current;
   }, [partRefs]);
 
+  return (
+    <group>
+      <group ref={motherboard} name="Motherboard_Core" position={[0, 0.035, 0]}><primitive object={models.motherboard} /></group>
+      <group ref={gpu} name="GPU_RTX_4050" position={[-0.42, 0.09, 0.12]}><primitive object={models.gpu} /></group>
+      <group ref={cpu} name="CPU_Chip" position={[-0.3, 0.13, 0.05]}>
+        <RoundedBox args={[0.42, 0.12, 0.42]} radius={0.035} smoothness={3} position={[0, 0.23, 0]}>
+          <meshStandardMaterial color="#C7CCD1" metalness={0.82} roughness={0.22} />
+        </RoundedBox>
+        <mesh position={[0, 0.295, 0]}><boxGeometry args={[0.28, 0.012, 0.28]} /><meshStandardMaterial color="#737A82" metalness={0.65} roughness={0.3} /></mesh>
+        <primitive object={models.cpu} />
+      </group>
+      <group ref={ram} name="RAM_Modules" position={[0.32, 0.09, -0.16]}><primitive object={models.ram} /></group>
+      <group ref={ssd} name="NVMe_Drives" position={[0.38, 0.09, 0.24]}><primitive object={models.ssd} /></group>
+      <group ref={hdd} name="HDD_Storage" position={[-0.34, 0.09, -0.2]}><primitive object={models.hdd} /></group>
+      <group ref={cooling} name="Cooling_Pipes" position={[0, 0.035, 0]} />
+    </group>
+  );
+}
+
+function ImportedAssembly({ groupRef, partRefs }) {
+  const { scene: laptopScene } = useGLTF(MODEL_PATHS[0], DRACO_DECODER_PATH);
+  const { body, lowerShell, display, originalLaptop, rgbMaterials, hingePivot } = useMemo(() => {
+    const split = splitLaptop(laptopScene);
+    return { ...split, originalLaptop: laptopScene.clone(true) };
+  }, [laptopScene]);
+  const keyboard = useRef();
+  const originalRig = useRef();
+  const detailedRig = useRef();
+  const bottom = useRef();
+  const screen = useRef();
+  const { scrollProgress, progress } = useScrollContext();
+  const hardwarePreloaded = useRef(false);
+
+  useEffect(() => {
+    partRefs.current.Keyboard_Deck = keyboard.current;
+    partRefs.current.Bottom_Chassis = bottom.current;
+    partRefs.current.Lid_Screen = screen.current;
+  }, [partRefs]);
+  useEffect(() => {
+    if (progress >= 0.10 && !hardwarePreloaded.current) {
+      hardwarePreloaded.current = true;
+      MODEL_PATHS.slice(1).forEach((url) => useGLTF.preload(url, DRACO_DECODER_PATH));
+    }
+  }, [progress]);
+  useEffect(() => () => {
+    const materials = new Set();
+    [body, lowerShell, display].forEach((group) => group.traverse((node) => {
+      if (node.isMesh) (Array.isArray(node.material) ? node.material : [node.material]).forEach((material) => materials.add(material));
+    }));
+    materials.forEach((material) => material.dispose());
+  }, [body, lowerShell, display]);
   useFrame((state) => {
-    const showDetails = scrollProgress.current >= 0.15;
+    const showDetails = scrollProgress.current >= 0.10;
     if (originalRig.current) originalRig.current.visible = !showDetails;
     if (detailedRig.current) detailedRig.current.visible = showDetails;
-    const time = state.clock.elapsedTime;
-    models.rgbMaterials.forEach((material) => {
+    rgbMaterials.forEach((material) => {
       const shader = material.userData.rgbShader;
-      if (shader) shader.uniforms.uRgbTime.value = time;
+      if (shader) shader.uniforms.uRgbTime.value = state.clock.elapsedTime;
     });
   });
 
-  return (
-    <group ref={groupRef}>
-      <group scale={LAPTOP_MODEL_SCALE}>
-        <group ref={originalRig}><primitive object={models.originalLaptop} /></group>
-        <group ref={detailedRig} visible={false}>
-          <group ref={keyboard} name="Keyboard_Deck"><primitive object={models.body} /></group>
-          <group ref={bottom} name="Bottom_Chassis"><primitive object={models.lowerShell} /></group>
-          <group ref={screen} name="Lid_Screen" position={models.hingePivot.toArray()}><primitive object={models.display} /></group>
-          <group ref={motherboard} name="Motherboard_Core" position={[0, 0.035, 0]}><primitive object={models.motherboard} /></group>
-          <group ref={gpu} name="GPU_RTX_4050" position={[-0.32, 0.035, 0.16]}><primitive object={models.gpu} /></group>
-          <group ref={cpu} name="CPU_Chip" position={[0, 0.05, -0.12]}><primitive object={models.cpu} /></group>
-          <group ref={ram} name="RAM_Modules" position={[0.3, 0.035, -0.26]}><primitive object={models.ram} /></group>
-          <group ref={ssd} name="NVMe_Drives" position={[0.28, 0.035, 0.28]}><primitive object={models.ssd} /></group>
-          <group ref={hdd} name="HDD_Storage" position={[-0.3, 0.035, -0.35]}><primitive object={models.hdd} /></group>
-          <group ref={cooling} name="Cooling_Pipes" position={[0, 0.035, 0]} />
-        </group>
+  return <group ref={groupRef}>
+    <group scale={LAPTOP_MODEL_SCALE}>
+      <group ref={originalRig}><primitive object={originalLaptop} /></group>
+      <group ref={detailedRig} visible={false}>
+        <group ref={keyboard} name="Keyboard_Deck"><primitive object={body} /></group>
+        <group ref={bottom} name="Bottom_Chassis"><primitive object={lowerShell} /></group>
+        <group ref={screen} name="Lid_Screen" position={hingePivot.toArray()}><primitive object={display} /></group>
+        {progress >= 0.10 && <Suspense fallback={null}><ImportedHardware partRefs={partRefs} /></Suspense>}
       </group>
     </group>
-  );
+  </group>;
 }
 
 export default function ExplodedLaptop({ partRefs }) {
@@ -427,20 +446,19 @@ export default function ExplodedLaptop({ partRefs }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    Promise.all(MODEL_PATHS.map((url) => fetch(url, { method: 'HEAD', signal: controller.signal })))
-      .then((responses) => setModelsAvailable(responses.every((response) => response.ok)))
+    fetch(MODEL_PATHS[0], { method: 'HEAD', signal: controller.signal })
+      .then((response) => setModelsAvailable(response.ok))
       .catch(() => setModelsAvailable(false));
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    if (modelsAvailable) MODEL_PATHS.forEach((url) => useGLTF.preload(url, DRACO_DECODER_PATH));
+    if (modelsAvailable) useGLTF.preload(MODEL_PATHS[0], DRACO_DECODER_PATH);
   }, [modelsAvailable]);
 
   const cacheBaseTransforms = () => {
-    if (baseTransforms.current.size > 0) return;
     Object.entries(partRefs.current).forEach(([name, object]) => {
-      if (object?.position && object?.scale) baseTransforms.current.set(name, { position: object.position.clone(), rotation: object.rotation.clone(), scale: object.scale.clone() });
+      if (object?.position && object?.scale && !baseTransforms.current.has(name)) baseTransforms.current.set(name, { position: object.position.clone(), rotation: object.rotation.clone(), scale: object.scale.clone() });
     });
   };
 
@@ -471,12 +489,12 @@ export default function ExplodedLaptop({ partRefs }) {
     if (!root.current) return;
     cacheBaseTransforms();
     const p = scrollProgress.current;
-    const showExplodedInternals = p >= 0.15 && p < 0.6;
+    const showExplodedInternals = p >= 0.10 && p < 0.6;
     INTERNAL_PARTS.forEach((name) => {
       const part = partRefs.current[name];
       if (part) part.visible = showExplodedInternals;
     });
-    const explode = THREE.MathUtils.clamp((p - 0.15) / 0.3, 0, 1);
+    const explode = THREE.MathUtils.clamp((p - 0.10) / 0.35, 0, 1);
     const zoom = THREE.MathUtils.clamp((p - 0.45) / 0.15, 0, 1);
     const heroFade = THREE.MathUtils.clamp((p - 0.45) / 0.15, 0, 1);
     const easeExplode = explode * explode * (3 - 2 * explode);
@@ -506,10 +524,10 @@ export default function ExplodedLaptop({ partRefs }) {
 
     const separation = {
       Bottom_Chassis: new THREE.Vector3(0, -0.55, 0.2), Keyboard_Deck: new THREE.Vector3(0, -0.1, 0.2),
-      Motherboard_Core: new THREE.Vector3(0, 1.15, 0.2), GPU_RTX_4050: new THREE.Vector3(-0.75, 1.0, 0.95),
-      CPU_Chip: new THREE.Vector3(-0.12, 1.2, 1.0), RAM_Modules: new THREE.Vector3(0.65, 1.0, 1.0),
-      NVMe_Drives: new THREE.Vector3(0.65, 0.9, 0.95), Cooling_Pipes: new THREE.Vector3(-0.05, 1.0, 0.2),
-      HDD_Storage: new THREE.Vector3(0.5, 0.95, 1.2),
+      Motherboard_Core: new THREE.Vector3(0, 1.55, 0.45), GPU_RTX_4050: new THREE.Vector3(-0.72, 1.25, 1.05),
+      CPU_Chip: new THREE.Vector3(-0.28, 1.65, 1.45), RAM_Modules: new THREE.Vector3(0.62, 1.25, 1.08),
+      NVMe_Drives: new THREE.Vector3(0.68, 1.2, 1.05), Cooling_Pipes: new THREE.Vector3(-0.05, 1.2, 0.35),
+      HDD_Storage: new THREE.Vector3(0.48, 1.2, 1.2),
     };
     baseTransforms.current.forEach((base, name) => {
       const object = partRefs.current[name];

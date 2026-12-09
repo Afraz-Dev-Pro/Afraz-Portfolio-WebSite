@@ -13,7 +13,7 @@ export default function LaptopScene() {
   const partRefs = useRef({});
   const { progress } = useScrollContext();
   const [isMobile, setIsMobile] = useState(false);
-  const [maxDpr, setMaxDpr] = useState(1.75);
+  const [maxDpr, setMaxDpr] = useState(1.25);
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 767px)');
@@ -44,7 +44,7 @@ export default function LaptopScene() {
         <directionalLight position={[4, 6, 5]} intensity={2.8} color="#FFFFFF" />
         <pointLight position={[-5, 2.5, 2]} intensity={90} distance={12} color="#F4F4F5" />
         <pointLight position={[4, 1, -4]} intensity={85} distance={10} color="#E5E7EB" />
-        <Environment resolution={128}>
+        <Environment resolution={64}>
           <Lightformer form="rect" intensity={2.4} color="#38BDF8" scale={[7, 1.2, 1]} position={[-4, 3, 1]} rotation={[0, Math.PI / 5, 0]} />
           <Lightformer form="rect" intensity={3.2} color="#FFFFFF" scale={[8, 1.4, 1]} position={[0, 6, 2]} rotation={[-Math.PI / 2, 0, 0]} />
           <Lightformer form="rect" intensity={1.2} color="#6366F1" scale={[5, 1.5, 1]} position={[4, 1, -3]} rotation={[0, -Math.PI / 3, 0]} />
@@ -53,7 +53,7 @@ export default function LaptopScene() {
           <ExplodedLaptop partRefs={partRefs} />
           <HardwareHotspots partRefs={partRefs} />
         </Suspense>
-        <ContactShadows position={[0, -2.1, 0]} opacity={0.32} scale={14} blur={2.5} far={4.5} resolution={256} />
+        <ContactShadows position={[0, -2.1, 0]} opacity={0.32} scale={14} blur={2.5} far={4.5} resolution={128} frames={1} />
       </Canvas>
     </Suspense>
   );

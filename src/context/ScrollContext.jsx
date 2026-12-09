@@ -16,7 +16,7 @@ export function ScrollProvider({ children }) {
         const next = Math.min(1, Math.max(0, window.scrollY / maxScroll));
         scrollProgress.current = next;
         setProgress(next);
-        setActiveAct(next < 0.15 ? 1 : next < 0.45 ? 2 : next < 0.6 ? 3 : next < 0.75 ? 4 : next < 0.85 ? 5 : next < 0.94 ? 6 : 7);
+        setActiveAct(next < 0.10 ? 1 : next < 0.45 ? 2 : next < 0.6 ? 3 : next < 0.75 ? 4 : next < 0.85 ? 5 : next < 0.94 ? 6 : 7);
       });
     };
     window.addEventListener('scroll', update, { passive: true });

@@ -10,7 +10,7 @@ const SOCIAL_LINKS = [
 ];
 
 /**
- * Minimal Hero HUD visible during the 0%–15% idle act before hardware explosion.
+ * Minimal Hero HUD visible during the 0%–10% idle act before hardware explosion.
  */
 export default function HeroHUD({
   progress: progressProp,
@@ -21,9 +21,9 @@ export default function HeroHUD({
   const progress = progressProp ?? context.progress;
   const scrollToProgress = scrollToProgressProp ?? context.scrollToProgress;
 
-  if (progress >= 0.16) return null;
+  if (progress >= 0.10) return null;
 
-  const opacity = progress <= 0.11 ? 1 : Math.max(0, 1 - (progress - 0.11) / 0.05);
+  const opacity = progress <= 0.06 ? 1 : Math.max(0, 1 - (progress - 0.06) / 0.04);
   const stack = profileConfig.coreStack ?? [];
   const socials = profileConfig.socials ?? {};
 
@@ -124,7 +124,7 @@ export default function HeroHUD({
       {/* Bottom hint bar */}
       <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-muted">
         <span className="rounded border border-zinc-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm">
-          IDLE_ACT // 00%–15%
+          IDLE_ACT // 00%–10%
         </span>
         <span className="hidden rounded border border-zinc-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm sm:inline">
           SCROLL DOWN TO EXPLODE CHASSIS &amp; BOOT SYSTEM
