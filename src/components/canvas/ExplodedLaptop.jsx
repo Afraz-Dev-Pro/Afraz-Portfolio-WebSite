@@ -111,7 +111,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         <InstancedBoxes positions={Array.from({ length: 8 }, (_, index) => [-1.35 + index * 0.38, -0.398, 0.12])} size={[0.31, 0.03, 0.47]} material={frameEdge} />
       </group>
 
-      <group name="Motherboard_Core" {...groupAt('Motherboard_Core', [0, -0.12, 0.05])}>
+      <group name="Motherboard_Core" {...groupAt('Motherboard_Core', [0, -0.2, 0.05])}>
         <RoundedBox args={[3.58, 0.075, 2.18]} radius={0.08} smoothness={3} material={board} />
         {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-1.42 + i * 0.35, 0.042, 0.02]} material={copper}><boxGeometry args={[0.035, 0.012, 1.62 - (i % 3) * 0.28]} /></mesh>)}
         <RoundedBox args={[0.55, 0.07, 0.55]} radius={0.04} smoothness={2} position={[-0.05, 0.07, -0.12]} material={boardAccent} />
@@ -120,7 +120,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         <mesh position={[-1.82, 0.02, -0.65]} material={edge}><boxGeometry args={[0.16, 0.18, 0.8]} /></mesh>
       </group>
 
-      <group name="GPU_RTX_4050" {...groupAt('GPU_RTX_4050', [-1.15, 0.19, 0.35])}>
+      <group name="GPU_RTX_4050" {...groupAt('GPU_RTX_4050', [-1.15, -0.32, 0.35])}>
         <RoundedBox args={[1.68, 0.26, 0.88]} radius={0.09} smoothness={4} material={metal} castShadow />
         <RoundedBox args={[1.58, 0.07, 0.8]} radius={0.07} smoothness={3} position={[0, 0.16, 0]} material={shroud} />
         <mesh position={[0, 0.13, 0]} material={gpuAccent}><boxGeometry args={[1.25, 0.035, 0.08]} /></mesh>
@@ -134,7 +134,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         <InstancedBoxes positions={[[-0.64, 0.19, -0.24], [0.64, 0.19, -0.24], [-0.64, 0.19, 0.24], [0.64, 0.19, 0.24]]} size={[0.22, 0.07, 0.14]} material={boardAccent} />
       </group>
 
-      <group name="CPU_Chip" {...groupAt('CPU_Chip', [0.05, 0.25, -0.2])}>
+      <group name="CPU_Chip" {...groupAt('CPU_Chip', [0.05, -0.34, -0.2])}>
         <mesh material={copper}><boxGeometry args={[0.72, 0.13, 0.72]} /></mesh>
         <RoundedBox args={[0.54, 0.12, 0.54]} radius={0.05} smoothness={3} position={[0, 0.1, 0]} material={edge} />
         <mesh position={[0, 0.168, 0]} material={goldHardware}><boxGeometry args={[0.33, 0.018, 0.33]} /></mesh>
@@ -143,7 +143,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         <InstancedBoxes positions={[[-0.35, 0.14, -0.35], [0.35, 0.14, -0.35], [-0.35, 0.14, 0.35], [0.35, 0.14, 0.35]]} size={[0.08, 0.035, 0.08]} material={boardAccent} />
       </group>
 
-      <group name="RAM_Modules" {...groupAt('RAM_Modules', [1.18, 0.21, -0.32])}>
+      <group name="RAM_Modules" {...groupAt('RAM_Modules', [1.18, -0.26, -0.32])}>
         {[-0.19, 0.19].map((z) => <group key={z} position={[0, 0, z]}>
           <RoundedBox args={[1.25, 0.1, 0.15]} radius={0.035} smoothness={2} material={edge} />
           <mesh position={[0, 0.055, 0]} material={boardAccent}><boxGeometry args={[0.92, 0.022, 0.08]} /></mesh>
@@ -152,7 +152,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         </group>)}
       </group>
 
-      <group name="NVMe_Drives" {...groupAt('NVMe_Drives', [1.15, 0.18, 0.52])}>
+      <group name="NVMe_Drives" {...groupAt('NVMe_Drives', [1.15, -0.24, 0.52])}>
         {[-0.3, 0.3].map((z) => <group key={z} position={[0, 0, z]}>
           <RoundedBox args={[1.1, 0.08, 0.22]} radius={0.04} smoothness={2} material={edge} />
           <mesh position={[0.15, 0.045, 0]} material={storageAccent}><boxGeometry args={[0.42, 0.018, 0.13]} /></mesh>
@@ -162,7 +162,7 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
         </group>)}
       </group>
 
-      <group name="Cooling_Pipes" {...groupAt('Cooling_Pipes', [0, 0.16, -0.94])}>
+      <group name="Cooling_Pipes" {...groupAt('Cooling_Pipes', [0, -0.23, -0.94])}>
         {heatpipeCurves.map((curve, index) => <mesh key={index} material={copper}><tubeGeometry args={[curve, 36, 0.045, 10, false]} /></mesh>)}
         {[-1.25, 1.25].map((x) => <group key={x} position={[x, -0.015, 0]}>
           <mesh rotation={[Math.PI / 2, 0, 0]} material={metal}><cylinderGeometry args={[0.48, 0.48, 0.16, 32]} /></mesh>
