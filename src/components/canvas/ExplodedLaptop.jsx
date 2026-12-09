@@ -8,7 +8,92 @@ import { useScrollContext } from '../../context/ScrollContext.jsx';
 import { createPbrTextureSet, disposePbrTextureSet } from '../../utils/pbrTextures.js';
 
 gsap.registerPlugin(ScrollTrigger);
-const MODEL_URL = '/models/gaming-laptop-exploded.glb';
+const ASSET_ROOT = '/models/';
+const MODEL_PATHS = ['laptop-opt.glb', 'gpu-opt.glb', 'motherboard-opt.glb', 'ram-opt.glb', 'ssd-opt.glb', 'hdd-opt.glb'].map((name) => `${ASSET_ROOT}${name}`);
+const DRACO_DECODER_PATH = 'https://www.gstatic.com/draco/versioned/decoders/1.5.6/';
+const LAPTOP_MODEL_SCALE = 2.25;
+
+useGLTF.setDecoderPath(DRACO_DECODER_PATH);
+
+function cloneMaterial(material, rgbMaterials) {
+  const decorate = (source) => {
+    const copy = source.clone();
+    copy.emissive = new THREE.Color('#FFFFFF');
+    copy.emissiveIntensity = 1.8;
+    copy.toneMapped = false;
+    copy.onBeforeCompile = (shader) => {
+      shader.uniforms.uRgbTime = { value: 0 };
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vRgbPosition;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRgbPosition = position;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uRgbTime;\nvarying vec3 vRgbPosition;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          float rgbWave = fract(uRgbTime * 0.08 + vRgbPosition.x * 0.42);
+          vec3 rgbColor = 0.5 + 0.5 * cos(6.28318 * (rgbWave + vec3(0.0, 0.6667, 0.3333)));
+          totalEmissiveRadiance += rgbColor * 1.8;`);
+      copy.userData.rgbShader = shader;
+    };
+    copy.customProgramCacheKey = () => 'portfolio-rgb-keyboard-wave-v1';
+    rgbMaterials.push(copy);
+    return copy;
+  };
+  return Array.isArray(material) ? material.map(decorate) : decorate(material);
+}
+
+function fitAsset(source, targetSize, rotation = [0, 0, 0], includeMesh = () => true) {
+  const model = source.clone(true);
+  const meshes = [];
+  model.traverse((node) => { if (node.isMesh) meshes.push(node); });
+  meshes.forEach((mesh) => {
+    if (!includeMesh(mesh)) mesh.parent?.remove(mesh);
+    else {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+    }
+  });
+  model.rotation.set(...rotation);
+  model.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  if (size.x < 1e-5 || size.y < 1e-5 || size.z < 1e-5) return model;
+  model.position.sub(bounds.getCenter(new THREE.Vector3()));
+  const wrapper = new THREE.Group();
+  wrapper.add(model);
+  wrapper.scale.set(targetSize[0] / size.x, targetSize[1] / size.y, targetSize[2] / size.z);
+  return wrapper;
+}
+
+function splitLaptop(source) {
+  const body = new THREE.Group();
+  const lowerShell = new THREE.Group();
+  const display = new THREE.Group();
+  const rgbMaterials = [];
+  const hingePivot = new THREE.Vector3(0, 0.28, -0.75);
+  const inversePivot = new THREE.Matrix4().makeTranslation(-hingePivot.x, -hingePivot.y, -hingePivot.z);
+  source.updateMatrixWorld(true);
+  const meshes = [];
+  source.traverse((node) => { if (node.isMesh) meshes.push(node); });
+  meshes.forEach((node) => {
+    const materialNames = (Array.isArray(node.material) ? node.material : [node.material]).map((material) => material?.name ?? '').join(' ');
+    const bounds = new THREE.Box3().setFromObject(node);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    const isRgbKeyboard = size.x > 1.5 && size.y < 0.12 && size.z > 0.35 && center.y < 0.3 && center.z > 0.15;
+    const isDisplay = /display_primary/i.test(materialNames)
+      || (center.y > 0.65 && size.y < 1.35 && size.z < 0.18);
+    const isLowerShell = /body_metal/i.test(materialNames);
+    const clone = node.clone();
+    clone.material = isRgbKeyboard ? cloneMaterial(node.material, rgbMaterials) : (Array.isArray(node.material) ? node.material.map((material) => material.clone()) : node.material.clone());
+    clone.matrixAutoUpdate = false;
+    clone.matrix.copy(isDisplay ? inversePivot.clone().multiply(node.matrixWorld) : node.matrixWorld);
+    clone.matrixWorldNeedsUpdate = true;
+    clone.castShadow = true;
+    clone.receiveShadow = true;
+    (isDisplay ? display : isLowerShell ? lowerShell : body).add(clone);
+  });
+  return { body, lowerShell, display, rgbMaterials, hingePivot };
+}
 
 function InstancedBoxes({ positions, size, material, colors, rotations }) {
   const ref = useRef();
@@ -180,17 +265,85 @@ function ProceduralAssembly({ groupRef, lidRef, partRefs }) {
 }
 
 function ImportedAssembly({ groupRef, partRefs }) {
-  const { scene } = useGLTF(MODEL_URL);
+  const { scene: laptopScene } = useGLTF(MODEL_PATHS[0], DRACO_DECODER_PATH);
+  const { scene: gpuScene } = useGLTF(MODEL_PATHS[1], DRACO_DECODER_PATH);
+  const { scene: motherboardScene } = useGLTF(MODEL_PATHS[2], DRACO_DECODER_PATH);
+  const { scene: ramScene } = useGLTF(MODEL_PATHS[3], DRACO_DECODER_PATH);
+  const { scene: ssdScene } = useGLTF(MODEL_PATHS[4], DRACO_DECODER_PATH);
+  const { scene: hddScene } = useGLTF(MODEL_PATHS[5], DRACO_DECODER_PATH);
+  const models = useMemo(() => {
+    const laptop = splitLaptop(laptopScene);
+    const isBoardChip = (mesh) => /BoardChipsetM/i.test(mesh.name);
+    const isMotherboard = (mesh) => !/BoardChipsetM|Ram[234]M|M2_/i.test(mesh.name);
+    const mobo = fitAsset(motherboardScene, [1.52, 0.055, 1.12], [Math.PI / 2, 0, 0], isMotherboard);
+    const cpu = fitAsset(motherboardScene, [0.28, 0.07, 0.28], [Math.PI / 2, 0, 0], isBoardChip);
+    return {
+      ...laptop,
+      gpu: fitAsset(gpuScene, [0.72, 0.13, 0.36]),
+      motherboard: mobo,
+      cpu,
+      ram: fitAsset(ramScene, [0.72, 0.13, 0.12]),
+      ssd: fitAsset(ssdScene, [0.64, 0.055, 0.16], [0, Math.PI / 2, 0]),
+      hdd: fitAsset(hddScene, [0.42, 0.1, 0.32]),
+    };
+  }, [laptopScene, gpuScene, motherboardScene, ramScene, ssdScene, hddScene]);
+
+  const keyboard = useRef();
+  const bottom = useRef();
+  const screen = useRef();
+  const motherboard = useRef();
+  const gpu = useRef();
+  const cpu = useRef();
+  const ram = useRef();
+  const ssd = useRef();
+  const hdd = useRef();
+  const cooling = useRef();
+
+  useEffect(() => () => {
+    const materials = new Set();
+    [models.body, models.lowerShell, models.display].forEach((group) => group.traverse((node) => {
+      if (node.isMesh) (Array.isArray(node.material) ? node.material : [node.material]).forEach((material) => materials.add(material));
+    }));
+    materials.forEach((material) => material.dispose());
+  }, [models]);
+
   useEffect(() => {
-    scene.traverse((node) => {
-      if (node.name) partRefs.current[node.name] = node;
-      if (node.isMesh) {
-        node.castShadow = true;
-        node.receiveShadow = true;
-      }
+    partRefs.current.Keyboard_Deck = keyboard.current;
+    partRefs.current.Bottom_Chassis = bottom.current;
+    partRefs.current.Lid_Screen = screen.current;
+    partRefs.current.Motherboard_Core = motherboard.current;
+    partRefs.current.GPU_RTX_4050 = gpu.current;
+    partRefs.current.CPU_Chip = cpu.current;
+    partRefs.current.RAM_Modules = ram.current;
+    partRefs.current.NVMe_Drives = ssd.current;
+    partRefs.current.HDD_Storage = hdd.current;
+    partRefs.current.Cooling_Pipes = cooling.current;
+  }, [partRefs]);
+
+  useFrame((state) => {
+    const time = state.clock.elapsedTime;
+    models.rgbMaterials.forEach((material) => {
+      const shader = material.userData.rgbShader;
+      if (shader) shader.uniforms.uRgbTime.value = time;
     });
-  }, [scene, partRefs]);
-  return <primitive ref={groupRef} object={scene} dispose={null} />;
+  });
+
+  return (
+    <group ref={groupRef}>
+      <group scale={LAPTOP_MODEL_SCALE}>
+        <group ref={keyboard} name="Keyboard_Deck"><primitive object={models.body} /></group>
+        <group ref={bottom} name="Bottom_Chassis"><primitive object={models.lowerShell} /></group>
+        <group ref={screen} name="Lid_Screen" position={models.hingePivot.toArray()}><primitive object={models.display} /></group>
+        <group ref={motherboard} name="Motherboard_Core" position={[0, 0.075, 0]}><primitive object={models.motherboard} /></group>
+        <group ref={gpu} name="GPU_RTX_4050" position={[-0.53, 0.12, 0.16]}><primitive object={models.gpu} /></group>
+        <group ref={cpu} name="CPU_Chip" position={[0, 0.16, -0.12]}><primitive object={models.cpu} /></group>
+        <group ref={ram} name="RAM_Modules" position={[0.38, 0.13, -0.26]}><primitive object={models.ram} /></group>
+        <group ref={ssd} name="NVMe_Drives" position={[0.36, 0.13, 0.28]}><primitive object={models.ssd} /></group>
+        <group ref={hdd} name="HDD_Storage" position={[-0.48, 0.12, -0.35]}><primitive object={models.hdd} /></group>
+        <group ref={cooling} name="Cooling_Pipes" position={[0, 0.1, 0]} />
+      </group>
+    </group>
+  );
 }
 
 export default function ExplodedLaptop({ partRefs }) {
@@ -199,19 +352,26 @@ export default function ExplodedLaptop({ partRefs }) {
   const pointer = useRef(new THREE.Vector2());
   const { scrollProgress } = useScrollContext();
   const baseTransforms = useRef(new Map());
-  const [modelAvailable, setModelAvailable] = useState(false);
+  const [modelsAvailable, setModelsAvailable] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(MODEL_URL, { method: 'HEAD', signal: controller.signal })
-      .then((response) => setModelAvailable(response.ok))
-      .catch(() => setModelAvailable(false));
+    Promise.all(MODEL_PATHS.map((url) => fetch(url, { method: 'HEAD', signal: controller.signal })))
+      .then((responses) => setModelsAvailable(responses.every((response) => response.ok)))
+      .catch(() => setModelsAvailable(false));
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
-    if (modelAvailable) useGLTF.preload(MODEL_URL);
-  }, [modelAvailable]);
+    if (modelsAvailable) MODEL_PATHS.forEach((url) => useGLTF.preload(url, DRACO_DECODER_PATH));
+  }, [modelsAvailable]);
+
+  const cacheBaseTransforms = () => {
+    if (baseTransforms.current.size > 0) return;
+    Object.entries(partRefs.current).forEach(([name, object]) => {
+      if (object?.position && object?.scale) baseTransforms.current.set(name, { position: object.position.clone(), rotation: object.rotation.clone(), scale: object.scale.clone() });
+    });
+  };
 
   useEffect(() => {
     const setPointer = (event) => {
@@ -232,20 +392,13 @@ export default function ExplodedLaptop({ partRefs }) {
   }, [scrollProgress]);
 
   useEffect(() => {
-    const cache = () => {
-      const parts = partRefs.current;
-      if (!Object.keys(parts).length) return;
-      baseTransforms.current.clear();
-      Object.entries(parts).forEach(([name, object]) => {
-        if (object?.position && object?.scale) baseTransforms.current.set(name, { position: object.position.clone(), rotation: object.rotation.clone(), scale: object.scale.clone() });
-      });
-    };
-    const timer = window.setTimeout(cache, 0);
-    return () => window.clearTimeout(timer);
-  }, [modelAvailable]);
+    cacheBaseTransforms();
+    return undefined;
+  }, [modelsAvailable]);
 
   useFrame((_, delta) => {
     if (!root.current) return;
+    cacheBaseTransforms();
     const p = scrollProgress.current;
     const explode = THREE.MathUtils.clamp((p - 0.15) / 0.3, 0, 1);
     const zoom = THREE.MathUtils.clamp((p - 0.45) / 0.15, 0, 1);
@@ -280,6 +433,7 @@ export default function ExplodedLaptop({ partRefs }) {
       Motherboard_Core: new THREE.Vector3(0, 0.1, -0.5), GPU_RTX_4050: new THREE.Vector3(-2.2, 0.9, 1.2),
       CPU_Chip: new THREE.Vector3(-0.4, 1.45, 1.7), RAM_Modules: new THREE.Vector3(2.15, 1.35, -0.65),
       NVMe_Drives: new THREE.Vector3(2.35, 0.25, 1.25), Cooling_Pipes: new THREE.Vector3(-0.1, 1.35, -1.75),
+      HDD_Storage: new THREE.Vector3(1.75, 0.65, -1.2),
     };
     baseTransforms.current.forEach((base, name) => {
       const object = partRefs.current[name];
@@ -293,7 +447,7 @@ export default function ExplodedLaptop({ partRefs }) {
     });
   });
 
-  return modelAvailable
+  return modelsAvailable
     ? <ImportedAssembly groupRef={root} partRefs={partRefs} />
     : <ProceduralAssembly groupRef={root} lidRef={lid} partRefs={partRefs} />;
 }

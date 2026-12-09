@@ -4,7 +4,7 @@
 
 Phases 1–10 are implemented. Blender MCP was not available, so the procedural laptop assembly remains active. `HeroHUD` covers 0%–15%; the terminal, release log, runtime switcher, handshake card, and persistent CLI are mounted in the fixed display overlay for 60%–100%. Screen transitions use GSAP, runtime tabs animate on change, and CLI shortcuts route to the related sections. Under 768px, `LaptopScene` uses the CSS 2D parallax/exploded fallback instead of mounting WebGL. `<AdaptiveDpr pixelated />` remains enabled for desktop Canvas rendering.
 
-`public/models/` is ready for a replacement GLB. Place it at `public/models/gaming-laptop-exploded.glb`; the scene checks for that file and preloads it automatically. Named nodes should match the procedural assembly names. Check a dropped model with `node scripts/inspect-glb.mjs`.
+`public/models/` contains six Draco/WebP assets (`laptop-opt.glb`, `gpu-opt.glb`, `motherboard-opt.glb`, `ram-opt.glb`, `ssd-opt.glb`, and `hdd-opt.glb`). On desktop, all six are preflighted and loaded with `useGLTF` and the Draco 1.5.6 decoder; fitted component groups use the existing explosion and screen fly-in transforms. Missing assets select the detailed procedural fallback. Inspect bounds, node names, and materials with `node scripts/inspect-glb.mjs public/models/*.glb`.
 
 ## Project paths
 
@@ -13,9 +13,9 @@ Phases 1–10 are implemented. Blender MCP was not available, so the procedural 
 - `src/context/ScrollContext.jsx` — shared progress, active act, and navigation helper.
 - `src/data/portfolioData.js` — `PROFILE_CONFIG` (education, stack, social handles, email, and form key), five projects, terminal copy, component specs, and fallback telemetry.
 - `src/components/HeroHUD.jsx` — minimal idle-act HUD (0%–15% scroll) showing identity, education, location, core stack, social links, and quick-jump scroll actions.
-- `src/components/canvas/LaptopScene.jsx` — mobile breakpoint switch between WebGL and CSS fallback; desktop Canvas uses ACES filmic tone mapping, adaptive DPR, softbox environment reflections, contact shadows, rim lights, fog, and a Suspense fallback.
+- `src/components/canvas/LaptopScene.jsx` — mobile breakpoint switch between WebGL and CSS fallback; desktop Canvas uses ACES filmic tone mapping, `PerformanceMonitor`-driven DPR, Drei `AdaptiveDpr`, softbox environment reflections, contact shadows, rim lights, fog, and Suspense fallbacks.
 - `src/components/canvas/MobileExplodedFallback.jsx` — lightweight pointer-parallax laptop illustration and scroll-driven 2D hardware dispersion for viewports narrower than 768px.
-- `src/components/canvas/ExplodedLaptop.jsx` — detailed procedural assembly with instanced keyboard keys, chassis vents, PCB components, fan blades, memory/SSD contacts, swept heatpipes and heatsink fins; pointer parallax, scroll animation, and optional GLB loader. Keeps the existing 15% hero, 15–45% exploded, and 45–60% display fly-in timing.
+- `src/components/canvas/ExplodedLaptop.jsx` — six fitted GLB assets (with Draco decoding), material driven RGB keyboard wave, semantic transform groups, and detailed procedural fallback; pointer parallax and ScrollTrigger animation. Keeps the existing 15% hero, 15–45% exploded, and 45–60% display fly-in timing.
 - `src/utils/pbrTextures.js` — zero-dependency CanvasTexture generator for brushed metal, etched PCB, carbon weave, chip labels, roughness, bump, and emissive maps; the procedural rig disposes its maps on unmount.
 - `src/components/canvas/HardwareHotspots.jsx` — hardware callout pins anchored to their named assembly objects, with hover pull-forward and specs.
 - `src/components/screen/ScreenDisplay.jsx` — crisp fixed 2D overlay bezel, crossfading at 58–60%; mounts BootTerminal, GitReleaseLog, RuntimeSwitcher, HandshakeCard, and InteractivePrompt from 60%–100% with transitions.
@@ -24,7 +24,7 @@ Phases 1–10 are implemented. Blender MCP was not available, so the procedural 
 - `src/components/screen/RuntimeSwitcher.jsx` — implemented for 85%–94% scroll; `android-runtime.service` phone-preview carousel (portrait-cropped CampusOS and Afraz Kolkata screenshots, Afraga dark manga grid & floating glass dock) and `web-deployments.service` live site preview for the Story-Drafting Platform. Runtime tab selection is controlled by `ScreenDisplay` and animates on change.
 - `src/components/screen/HandshakeCard.jsx` — implemented for 94%–100% scroll; SSH/PGP-inspired handshake contact card (`ESTABLISHING SECURE CHANNEL WITH AFRAZ AHAMED... [VERIFIED]`), one-click copy controls with `[COPIED]` & `aria-live` feedback, and an accessible Web3Forms message form with email validation and a honeypot. The form remains disabled until `PROFILE_CONFIG.web3formsAccessKey` is replaced with the user's own free key.
 - `src/components/screen/InteractivePrompt.jsx` — persistent command dock from 60%–100%, live input, status/history, and shortcut routing for `help`, `ls projects`, `git log`, `certs`, `stats`, `contact`, and `clear`.
-- `scripts/inspect-glb.mjs` — checks GLB v2 header, nodes, and required object names.
+- `scripts/inspect-glb.mjs` — inspects multiple GLBs for version, exact node/mesh/material names, transformed bounds, and compression/texture extensions.
 - `tailwind.config.js` — Tailwind theme extension.
 
 ## Theme tokens

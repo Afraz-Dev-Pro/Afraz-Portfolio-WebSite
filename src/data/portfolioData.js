@@ -104,7 +104,7 @@ export const terminalBootLines = [
 ];
 
 export const hardwareNodes = [
-  { id: 'GPU_RTX_4050', label: 'GPU / RTX 4050', spec: 'Graphics · CUDA compute', position: [-1.4, 0.2, 0.48], color: '#FB7185' },
+  { id: 'GPU_RTX_4050', label: 'GPU / RTX 5090', spec: 'GeForce RTX 5090 · graphics compute', position: [-1.4, 0.2, 0.48], color: '#FB7185' },
   { id: 'CPU_Chip', label: 'CPU', spec: 'Compute · Systems design', position: [0.15, 0.28, 0.44], color: '#F4C95D' },
   { id: 'Motherboard_Core', label: 'Security Enclave', spec: 'Secure core · Linux', position: [0.05, 0.05, -0.12], color: '#22C55E' },
   { id: 'NVMe_Drives', label: 'NVMe Storage', spec: 'Persistence · Data', position: [1.18, 0.31, 0.28], color: '#FB923C' },
