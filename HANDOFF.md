@@ -2,9 +2,9 @@
 
 ## Current state
 
-Phases 1–10 are implemented. On desktop, the untouched laptop GLB is shown from 0%–10%; the Act I HUD and active-act indicator use the same boundary. The internal models load only when the scroll reaches 10%, then lift above and forward of the keyboard so the CPU and other components remain visible. The desktop Canvas starts at a lower DPR, uses adaptive performance scaling, a lower-resolution environment/contact shadow, and one-shot contact shadows to reduce startup and continuous GPU work. The terminal, release log, runtime switcher, handshake card, and persistent CLI are mounted in the fixed display overlay for 60%–100%. Under 768px, `LaptopScene` uses the CSS 2D parallax/exploded fallback instead of mounting WebGL.
+The active laptop visual is a 150-frame WebP sequence on a high-DPI 2D canvas for desktop and mobile. It maps frames 1–150 to 0%–60% scroll using GSAP ScrollTrigger with `scrub: 0.4`; the canvas uses cover scaling and progressively warms the browser cache while retaining a bounded set of decoded images. Hardware tags are visible from 15%–45%, and the canvas crossfades into the existing crisp AFRAZ.SYS display overlay from 55%–62%. The real-time Three.js scene is no longer imported by the application and the browser does not request the GLB files. The terminal, release log, runtime switcher, handshake card, and persistent CLI remain mounted in the display overlay for 60%–100%.
 
-`public/models/` contains six Draco/WebP assets (`laptop-opt.glb`, `gpu-opt.glb`, `motherboard-opt.glb`, `ram-opt.glb`, `ssd-opt.glb`, and `hdd-opt.glb`). The laptop GLB is preloaded at startup; internal assets are deferred until 10% scroll and decoded with the Draco 1.5.6 decoder. The untouched laptop GLB remains visible for the full 0%–10% idle act. The fitted/split assembly drives the existing explosion and screen fly-in transforms, with a raised silver CPU cap and internal parts lifted above the keyboard and toward the camera. Both Duo display surfaces render black in the animated assembly. Missing assets select the detailed procedural fallback. Inspect bounds, node names, and materials with `node scripts/inspect-glb.mjs public/models/*.glb`.
+`public/frames/` contains the 150 WebP frames named `frame_0001.webp` through `frame_0150.webp` (about 16.7 MB total at the current asset set). The scroll canvas keeps the frame sequence on the active runtime path. `public/models/` still contains the six former GLB source assets, but the web app does not fetch them.
 
 ## Project paths
 
@@ -12,10 +12,10 @@ Phases 1–10 are implemented. On desktop, the untouched laptop GLB is shown fro
 - `src/main.jsx`, `src/styles.css` — app entry and global styling.
 - `src/context/ScrollContext.jsx` — shared progress, active act, and navigation helper.
 - `src/data/portfolioData.js` — `PROFILE_CONFIG` (education, stack, social handles, email, and form key), five projects, terminal copy, component specs, and fallback telemetry.
-- `src/components/HeroHUD.jsx` — minimal idle-act HUD (0%–10% scroll) showing identity, education, location, core stack, social links, and quick-jump scroll actions.
-- `src/components/canvas/LaptopScene.jsx` — mobile breakpoint switch between WebGL and CSS fallback; desktop Canvas uses ACES filmic tone mapping, `PerformanceMonitor`-driven DPR, Drei `AdaptiveDpr`, softbox environment reflections, contact shadows, rim lights, fog, and Suspense fallbacks.
-- `src/components/canvas/MobileExplodedFallback.jsx` — lightweight pointer-parallax laptop illustration and scroll-driven 2D hardware dispersion for viewports narrower than 768px.
-- `src/components/canvas/ExplodedLaptop.jsx` — original laptop GLB, scroll-deferred internal GLBs (with Draco decoding), material-driven RGB keyboard wave, semantic transform groups, and detailed procedural fallback; pointer parallax and ScrollTrigger animation. Uses 0%–10% hero, 10%–45% exploded, and 45%–60% display fly-in timing.
+- `src/components/HeroHUD.jsx` — idle-act HUD through 15% scroll, showing identity, education, location, core stack, social links, and quick-jump scroll actions.
+- `src/components/canvas/ScrollFrameCanvas.jsx` — high-DPI canvas sequence, 150-frame preload, cover crop, ScrollTrigger scrubbing, 15%–45% hardware tags, and 55%–62% screen crossfade.
+- `src/components/canvas/LaptopScene.jsx`, `ExplodedLaptop.jsx`, and `HardwareHotspots.jsx` — retained source files for the replaced real-time 3D scene; not imported by the active app.
+- `src/components/canvas/MobileExplodedFallback.jsx` — retained source file for the replaced CSS laptop fallback; not imported by the active app.
 - `src/utils/pbrTextures.js` — zero-dependency CanvasTexture generator for brushed metal, etched PCB, carbon weave, chip labels, roughness, bump, and emissive maps; the procedural rig disposes its maps on unmount.
 - `src/components/canvas/HardwareHotspots.jsx` — hardware callout pins anchored to their named assembly objects, with hover pull-forward and specs.
 - `src/components/screen/ScreenDisplay.jsx` — crisp fixed 2D overlay bezel, crossfading at 58–60%; mounts BootTerminal, GitReleaseLog, RuntimeSwitcher, HandshakeCard, and InteractivePrompt from 60%–100% with transitions.
@@ -53,11 +53,8 @@ Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalG
 ## Component contracts
 
 - `ScrollProvider({ children })` wraps the app. `useScrollContext()` returns `{ scrollProgress, progress, activeAct, scrollToProgress }`. `scrollProgress` is a mutable 0–1 ref for frame-loop animation; `progress` is its React state mirror; `activeAct` is 1–7; `scrollToProgress(target)` accepts a normalized scroll target.
-- `LaptopScene()` takes no props; selects the mobile CSS fallback below 768px, otherwise mounts the full-screen Canvas with `AdaptiveDpr pixelated`.
-- `MobileExplodedFallback({ progress })` — mobile only; follows scroll progress for hero, exploded hardware, and display fly-in poses and adds pointer parallax.
-- `ExplodedLaptop()` takes no props; reads normalized `scrollProgress` from context. The optional GLB loader expects the node names listed above.
-- `HardwareHotspots()` takes no props; reads `progress` and `hardwareNodes` from shared data.
-- `HeroHUD({ progress, profileConfig, scrollToProgress })` — rendered in `App.jsx` during the 0%–10% hero act and fades from 6%–10%; defaults to `useScrollContext()` and `PROFILE_CONFIG`.
+- `ScrollFrameCanvas()` takes no props; reads scroll progress and maps 0%–60% to frame 1–150. Its frame assets are loaded from `/frames/frame_####.webp`.
+- `HeroHUD({ progress, profileConfig, scrollToProgress })` — visible for the 0%–15% hero act and fades from 11%–16%; defaults to `useScrollContext()` and `PROFILE_CONFIG`.
 - `ScreenDisplay({ children, progress, activeAct })` — mounts `BootTerminal`, `GitReleaseLog`, `RuntimeSwitcher`, and `HandshakeCard` across 60%–100%, plus `InteractivePrompt` across the full screen sequence; optional children override the main content.
 - `BootTerminal({ progress, profileConfig, showStaticPrompt = true })` — renders `58% <= progress < 75%` (progressive reveal `60%–73%`); pass `showStaticPrompt={false}` (or remove the static `afraz@AFRAZ.SYS:~$ _` line) when `InteractivePrompt` is mounted to avoid duplicate prompts.
 - `GitReleaseLog({ progress, projects, telemetry, profileConfig })` — renders `75% <= progress < 85%`; defaults to `projects`, `telemetryFallback`, and `PROFILE_CONFIG`.
@@ -69,7 +66,7 @@ Tailwind classes are `bg-space`, `bg-terminal`, `text-electric`, `text-terminalG
 
 ## Scroll and rendering handoff
 
-- Scroll progress is normalized over the 800vh document section. Act ranges are 0–10%, 10–45%, 45–60%, 60–75%, 75–85%, 85–94%, and 94–100%.
+- Scroll progress is normalized over the 800vh document section. Act ranges are 0–15%, 15–45%, 45–60%, 60–75%, 75–85%, 85–94%, and 94–100%. The canvas sequence covers the first 60%, then yields to the fixed crisp HTML display overlay.
 - The laptop scene is the full-viewport sticky background. The interactive screen must be a fixed, crisp HTML overlay aligned to the display during the 58–60% handoff; do not place interactive text in a transformed Drei `<Html>` plane.
 - The CSS mobile scene is selected below 768px and follows the same scroll acts with pointer parallax and 2D exploded hardware; desktop keeps adaptive DPR.
 - Build with `npm run build`.

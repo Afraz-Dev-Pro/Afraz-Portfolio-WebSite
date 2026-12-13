@@ -1,4 +1,4 @@
-import LaptopScene from './components/canvas/LaptopScene.jsx';
+import ScrollFrameCanvas from './components/canvas/ScrollFrameCanvas.jsx';
 import HeroHUD from './components/HeroHUD.jsx';
 import ScreenDisplay from './components/screen/ScreenDisplay.jsx';
 import { useScrollContext } from './context/ScrollContext.jsx';
@@ -10,8 +10,8 @@ export default function App() {
   const { progress, activeAct, scrollToProgress } = useScrollContext();
   return (
     <main id="portfolio-scroll">
-      <section id="portfolio-stage" aria-label="Interactive 3D portfolio">
-        <LaptopScene />
+      <section id="portfolio-stage" aria-label="Interactive laptop portfolio">
+        <ScrollFrameCanvas />
         <HeroHUD progress={progress} profileConfig={PROFILE_CONFIG} scrollToProgress={scrollToProgress} />
         <ScreenDisplay progress={progress} activeAct={activeAct} />
         <header style={{ position: 'absolute', inset: '26px 32px auto', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
