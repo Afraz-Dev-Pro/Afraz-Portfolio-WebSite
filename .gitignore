@@ -7,3 +7,7 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+blender_assets/
+
+blender_assets/
