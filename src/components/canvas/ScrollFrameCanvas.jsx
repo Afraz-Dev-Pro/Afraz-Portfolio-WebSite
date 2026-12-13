@@ -42,6 +42,16 @@ export default function ScrollFrameCanvas() {
     let resizeObserver;
     let preloadFinished = 0;
     let firstFrameLoaded = false;
+    let scrollActive = false;
+    let resumePreload = null;
+    const onScrollStart = () => { scrollActive = true; };
+    const onScrollEnd = () => {
+      scrollActive = false;
+      resumePreload?.();
+      resumePreload = null;
+    };
+    ScrollTrigger.addEventListener('scrollStart', onScrollStart);
+    ScrollTrigger.addEventListener('scrollEnd', onScrollEnd);
 
     const updateProgressBar = () => {
       const bar = preloadBarRef.current;
@@ -56,7 +66,9 @@ export default function ScrollFrameCanvas() {
       if (!image?.naturalWidth || !frameState.width || !frameState.height) return;
       const width = frameState.width;
       const height = frameState.height;
-      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      // Keep a black safety margin around the machine so the intact laptop and
+      // exploded parts stay comfortably inside the viewport on wide monitors.
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * 0.82;
       const drawWidth = image.naturalWidth * scale;
       const drawHeight = image.naturalHeight * scale;
       context.setTransform(frameState.dpr, 0, 0, frameState.dpr, 0, 0);
@@ -127,7 +139,7 @@ export default function ScrollFrameCanvas() {
       const bounds = canvas.getBoundingClientRect();
       frameState.width = bounds.width;
       frameState.height = bounds.height;
-      frameState.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      frameState.dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.25 : 1.5);
       canvas.width = Math.max(1, Math.round(bounds.width * frameState.dpr));
       canvas.height = Math.max(1, Math.round(bounds.height * frameState.dpr));
       context.setTransform(frameState.dpr, 0, 0, frameState.dpr, 0, 0);
@@ -172,21 +184,26 @@ export default function ScrollFrameCanvas() {
 
     const preloadFrames = async () => {
       let nextFrame = 2;
-      const workers = Array.from({ length: 3 }, async () => {
-        while (!preloadCancelled && nextFrame <= FRAME_COUNT) {
-          const frame = nextFrame++;
-          try {
-            const response = await fetch(FRAME_URL(frame), { cache: 'force-cache', priority: 'low' });
-            if (response.ok) await response.arrayBuffer();
-          } catch {
-            // The currently needed frame can still load directly through Image if preload is unavailable.
-          }
+      while (!preloadCancelled && nextFrame <= FRAME_COUNT) {
+        if (scrollActive) {
+          await new Promise((resolve) => { resumePreload = resolve; });
           if (preloadCancelled) return;
-          preloadFinished += 1;
-          updateProgressBar();
         }
-      });
-      await Promise.all(workers);
+        if ('requestIdleCallback' in window) {
+          await new Promise((resolve) => window.requestIdleCallback(resolve, { timeout: 900 }));
+        }
+        if (preloadCancelled || scrollActive) continue;
+        const frame = nextFrame++;
+        try {
+          const response = await fetch(FRAME_URL(frame), { cache: 'force-cache', priority: 'low' });
+          if (response.ok) await response.arrayBuffer();
+        } catch {
+          // The currently needed frame can still load directly through Image if preload is unavailable.
+        }
+        if (preloadCancelled) return;
+        preloadFinished += 1;
+        updateProgressBar();
+      }
     };
     const startPreload = () => { if (!preloadCancelled) void preloadFrames(); };
     if ('requestIdleCallback' in window) idleId = window.requestIdleCallback(startPreload, { timeout: 1200 });
@@ -199,6 +216,9 @@ export default function ScrollFrameCanvas() {
       if (idleId && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
       if (timeoutId) window.clearTimeout(timeoutId);
       resizeObserver?.disconnect();
+      ScrollTrigger.removeEventListener('scrollStart', onScrollStart);
+      ScrollTrigger.removeEventListener('scrollEnd', onScrollEnd);
+      resumePreload?.();
       tween.scrollTrigger?.kill();
       tween.kill();
       frameState.pending?.removeAttribute('src');
