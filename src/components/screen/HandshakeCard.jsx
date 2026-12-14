@@ -53,6 +53,7 @@ async function copyTextToClipboard(text) {
 export default function HandshakeCard({
   progress: progressProp,
   profileConfig = PROFILE_CONFIG,
+  forceVisible = false,
 }) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
@@ -71,7 +72,7 @@ export default function HandshakeCard({
     };
   }, []);
 
-  if (progress < 0.94) return null;
+  if (!forceVisible && progress < 0.94) return null;
 
   const config = profileConfig ?? PROFILE_CONFIG;
   const socials = config.socials ?? {};

@@ -67,10 +67,11 @@ export default function GitReleaseLog({
   projects: projectsProp = defaultProjects,
   telemetry: telemetryProp = telemetryFallback,
   profileConfig = PROFILE_CONFIG,
+  forceVisible = false,
 }) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
-  const isTelemetryAct = progress >= 0.75 && progress < 0.85;
+  const isTelemetryAct = forceVisible || (progress >= 0.75 && progress < 0.85);
 
   const visibleProjects = useMemo(
     () => (projectsProp ?? defaultProjects).filter((project) => ALLOWED_PROJECT_IDS.has(project.id) && project.id !== 'cyber-linux-lab').slice(0, 4),
@@ -193,7 +194,7 @@ export default function GitReleaseLog({
     return () => controller.abort();
   }, [isTelemetryAct, profileConfig, telemetryProp]);
 
-  if (progress < 0.75 || progress >= 0.85) return null;
+  if (!forceVisible && (progress < 0.75 || progress >= 0.85)) return null;
 
   const socials = profileConfig?.socials ?? PROFILE_CONFIG.socials;
   const cyberLab = (projectsProp ?? defaultProjects).find((project) => project.id === 'cyber-linux-lab');

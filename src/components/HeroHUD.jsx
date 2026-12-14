@@ -30,12 +30,12 @@ export default function HeroHUD({
   return (
     <div
       aria-label="Hero overview"
-      className="pointer-events-none fixed inset-x-0 top-14 bottom-12 z-[2] flex flex-col justify-between px-5 py-3 sm:px-8 sm:py-5"
+      className="pointer-events-none absolute inset-x-0 top-14 bottom-12 z-10 flex flex-col justify-between bg-transparent px-5 py-3 sm:px-8 sm:py-5"
       style={{ opacity }}
     >
       {/* Top-left identity block */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="pointer-events-auto max-w-md rounded-xl border border-zinc-400/20 bg-terminal/70 p-4 backdrop-blur-md sm:p-5">
+        <div className="pointer-events-auto max-w-md rounded-xl border border-zinc-400/20 bg-slate-950/65 p-4 backdrop-blur-md sm:p-5">
           <div className="flex items-center gap-2 font-mono text-[11px] tracking-[0.14em] text-terminalGreen">
             <span className="inline-block h-2 w-2 rounded-full bg-terminalGreen shadow-[0_0_10px_#22C55E]" />
             SYSTEMS ONLINE // IDLE ACT
@@ -63,7 +63,7 @@ export default function HeroHUD({
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => scrollToProgress(0.62)}
+              onClick={() => scrollToProgress(0.98)}
               className="inline-flex items-center gap-1.5 rounded-md border border-electric/50 bg-electric/15 px-3 py-1.5 font-mono text-[11px] font-medium text-electric transition hover:bg-electric/25"
             >
               BOOT AFRAZ.SYS
@@ -71,8 +71,8 @@ export default function HeroHUD({
             </button>
             <button
               type="button"
-              onClick={() => scrollToProgress(0.24)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-400/25 bg-space/70 px-3 py-1.5 font-mono text-[11px] text-ink transition hover:border-electric/40 hover:text-electric"
+              onClick={() => scrollToProgress(0.58)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-zinc-400/25 bg-slate-950/60 px-3 py-1.5 font-mono text-[11px] text-ink transition hover:border-electric/40 hover:text-electric"
             >
               <Cpu className="h-3.5 w-3.5" />
               INSPECT HARDWARE
@@ -81,7 +81,7 @@ export default function HeroHUD({
         </div>
 
         {/* Top-right compact stack & social strip */}
-        <div className="pointer-events-auto hidden max-w-xs flex-col gap-3 rounded-xl border border-zinc-400/20 bg-terminal/65 p-4 backdrop-blur-md md:flex">
+        <div className="pointer-events-auto hidden max-w-xs flex-col gap-3 rounded-xl border border-zinc-400/20 bg-slate-950/60 p-4 backdrop-blur-md md:flex">
           <div className="font-mono text-[10px] tracking-[0.14em] text-muted">
             CORE STACK
           </div>
@@ -89,7 +89,7 @@ export default function HeroHUD({
             {stack.map((item) => (
               <span
                 key={item}
-                className="rounded border border-zinc-400/20 bg-space/80 px-2 py-0.5 font-mono text-[10px] text-ink/90"
+                className="rounded border border-zinc-400/20 bg-slate-900/75 px-2 py-0.5 font-mono text-[10px] text-ink/90"
               >
                 {item}
               </span>
@@ -123,10 +123,10 @@ export default function HeroHUD({
 
       {/* Bottom hint bar */}
       <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.12em] text-muted">
-        <span className="rounded border border-zinc-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm">
+        <span className="rounded border border-zinc-400/15 bg-slate-950/60 px-2.5 py-1 backdrop-blur-sm">
           IDLE_ACT // 00%–15%
         </span>
-        <span className="hidden rounded border border-zinc-400/15 bg-terminal/60 px-2.5 py-1 backdrop-blur-sm sm:inline">
+        <span className="hidden rounded border border-zinc-400/15 bg-slate-950/60 px-2.5 py-1 backdrop-blur-sm sm:inline">
           SCROLL DOWN TO EXPLODE CHASSIS &amp; BOOT SYSTEM
         </span>
       </div>

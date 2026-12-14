@@ -9,5 +9,6 @@ dist/
 Thumbs.db
 
 blender_assets/
-
-blender_assets/
+*.blend
+*.blend1
+*.mp4

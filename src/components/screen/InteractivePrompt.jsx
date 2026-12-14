@@ -3,18 +3,24 @@ import { ArrowUp, Terminal, Trash2 } from 'lucide-react';
 import { useScrollContext } from '../../context/ScrollContext.jsx';
 
 const SHORTCUTS = [
-  { label: 'help', target: 0.6, message: 'Available commands: help · ls projects · git log · certs · stats · contact · clear' },
-  { label: 'ls projects', target: 0.86, service: 'android-runtime.service', message: 'Opening the Android project previews.' },
-  { label: 'git log', target: 0.75, message: 'Opening the five-project release graph.' },
-  { label: 'certs', target: 0.82, message: 'Opening the cybersecurity and Linux lab release.' },
-  { label: 'stats', target: 0.79, message: 'Opening GitHub, LeetCode, and Codeforces telemetry.' },
-  { label: 'contact', target: 0.95, message: 'Opening the secure contact channel.' },
+  { label: 'help', view: 'boot', target: 0.98, message: 'Available commands: help · ls projects · git log · certs · stats · contact · clear' },
+  { label: 'ls projects', view: 'runtime', target: 0.98, service: 'android-runtime.service', message: 'Opening the Android project previews.' },
+  { label: 'git log', view: 'git', target: 0.98, message: 'Opening the five-project release graph.' },
+  { label: 'certs', view: 'git', target: 0.98, message: 'Opening the cybersecurity and Linux lab release.' },
+  { label: 'stats', view: 'git', target: 0.98, message: 'Opening GitHub, LeetCode, and Codeforces telemetry.' },
+  { label: 'contact', view: 'handshake', target: 0.98, message: 'Opening the secure contact channel.' },
 ];
 
 const COMMANDS = new Map(SHORTCUTS.map((item) => [item.label, item]));
 
-/** Persistent command dock for the 60%–100% screen acts. */
-export default function InteractivePrompt({ progress: progressProp, scrollToProgress: scrollProp, onRuntimeServiceChange }) {
+/** Persistent command dock for the AFRAZ.SYS screen sequence. */
+export default function InteractivePrompt({
+  progress: progressProp,
+  scrollToProgress: scrollProp,
+  onRuntimeServiceChange,
+  onViewChange,
+  forceVisible = false,
+}) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
   const scrollToProgress = scrollProp ?? context.scrollToProgress;
@@ -23,7 +29,7 @@ export default function InteractivePrompt({ progress: progressProp, scrollToProg
   const [commandHistory, setCommandHistory] = useState([]);
   const commandList = useMemo(() => SHORTCUTS.map((item) => item.label), []);
 
-  if (progress < 0.6) return null;
+  if (!forceVisible && progress < 0.88) return null;
 
   const execute = (rawCommand) => {
     const normalized = rawCommand.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -31,7 +37,6 @@ export default function InteractivePrompt({ progress: progressProp, scrollToProg
     if (normalized === 'clear') {
       setCommandHistory([]);
       setNotice('Terminal history cleared.');
-      scrollToProgress(progress);
       setCommand('');
       return;
     }
@@ -47,7 +52,8 @@ export default function InteractivePrompt({ progress: progressProp, scrollToProg
     setCommandHistory((current) => [...current, `$ ${rawCommand}`, route.message].slice(-4));
     setNotice(route.message);
     if (route.service) onRuntimeServiceChange?.(route.service);
-    scrollToProgress(route.target);
+    if (route.view) onViewChange?.(route.view);
+    if (progress < 0.98) scrollToProgress(route.target);
     setCommand('');
   };
 

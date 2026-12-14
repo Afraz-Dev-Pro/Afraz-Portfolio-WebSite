@@ -578,6 +578,7 @@ export default function RuntimeSwitcher({
   projects: projectsProp = defaultProjects,
   activeService: activeServiceProp,
   onServiceChange,
+  forceVisible = false,
 }) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
@@ -597,7 +598,7 @@ export default function RuntimeSwitcher({
     [sourceProjects],
   );
 
-  if (progress < 0.85 || progress >= 0.94) return null;
+  if (!forceVisible && (progress < 0.85 || progress >= 0.94)) return null;
 
   const currentAndroid = androidProjects[androidIndex] ?? androidProjects[0];
   const currentScreenshots = currentAndroid?.screenshots?.length

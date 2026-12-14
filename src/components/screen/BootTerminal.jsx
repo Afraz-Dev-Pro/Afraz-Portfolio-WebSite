@@ -96,17 +96,20 @@ export default function BootTerminal({
   progress: progressProp,
   profileConfig = PROFILE_CONFIG,
   showStaticPrompt = true,
+  forceVisible = false,
 }) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
 
-  if (progress < 0.58 || progress >= 0.75) return null;
+  if (!forceVisible && (progress < 0.58 || progress >= 0.75)) return null;
 
   const lines = showStaticPrompt
     ? terminalBootLines
     : terminalBootLines.filter((line) => line !== 'afraz@AFRAZ.SYS:~$ _');
 
-  const normalized = Math.min(1, Math.max(0, (progress - 0.6) / 0.13));
+  const normalized = forceVisible
+    ? Math.min(1, Math.max(0, (progress - 0.88) / 0.08))
+    : Math.min(1, Math.max(0, (progress - 0.6) / 0.13));
   const visibleCount = Math.min(
     lines.length,
     Math.max(1, Math.floor(normalized * (lines.length - 1)) + 1),
