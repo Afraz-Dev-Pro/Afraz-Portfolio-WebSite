@@ -1,312 +1,326 @@
-import { memo, useEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { memo, useEffect, useLayoutEffect, useRef } from 'react';
+import { FRAME_DIRECTORY, TOTAL_FRAMES } from '../../data/frameConfig.js';
 
-gsap.registerPlugin(ScrollTrigger);
+const PRELOAD_CONCURRENCY = 6;
 
-const SEQUENCES = {
-  blender: { folder: '/frames', totalFrames: 150 },
-  aiVideo: { folder: '/frames_video', totalFrames: 192 },
-};
-const ACTIVE = SEQUENCES.blender;
+const frameUrl = (index) => `${FRAME_DIRECTORY}/frame_${String(index + 1).padStart(4, '0')}.webp`;
 
-const FALLBACK_BG = '#0b192e';
-const MAX_CONCURRENT_REQUESTS = 6;
-
-// Module-level singleton caches prevent React StrictMode remounts or re-renders
-// from aborting in-flight WebP requests (NS_BINDING_ABORTED / ERR_ABORTED).
-const frameCache = new Map();
+// Module-level StrictMode-safe Image cache so remounts never abort or duplicate requests.
+const frameImages = new Array(TOTAL_FRAMES);
+const frameStates = new Array(TOTAL_FRAMES).fill('idle'); // 'idle' | 'loading' | 'loaded' | 'error'
+const frameSubscribers = new Map();
 const preloadQueue = [];
-const queuedUrls = new Set();
-const frameListeners = new Set();
-let activePreloadCount = 0;
-let preloaderSequence = null;
+const queuedFrames = new Set();
+let activeLoads = 0;
+let preloadSeeded = false;
 
-function getFrameUrl(frame) {
-  return `${ACTIVE.folder}/frame_${String(frame).padStart(4, '0')}.webp`;
+function isImageReady(img) {
+  return Boolean(img && img.complete && img.naturalWidth > 0);
 }
 
-function notifyFrameListeners(frameIndex) {
-  for (const listener of frameListeners) {
-    listener(frameIndex);
+function notifySubscribers(index, img) {
+  const subs = frameSubscribers.get(index);
+  if (!subs) return;
+  frameSubscribers.delete(index);
+  for (const cb of subs) {
+    cb(index, img);
   }
 }
 
-function loadFrameImmediate(frameIndex) {
-  const url = getFrameUrl(frameIndex);
-  const existing = frameCache.get(url);
-  if (existing) return existing;
+function subscribeFrame(index, cb) {
+  if (!cb) return () => {};
+  let subs = frameSubscribers.get(index);
+  if (!subs) {
+    subs = new Set();
+    frameSubscribers.set(index, subs);
+  }
+  subs.add(cb);
+  return () => {
+    const current = frameSubscribers.get(index);
+    if (!current) return;
+    current.delete(cb);
+    if (current.size === 0) frameSubscribers.delete(index);
+  };
+}
+
+function loadFrameImage(index, onLoad, priority = 'low', onSettled) {
+  if (index < 0 || index >= TOTAL_FRAMES) {
+    onSettled?.();
+    return null;
+  }
+
+  const existing = frameImages[index];
+  if (existing) {
+    if (isImageReady(existing)) {
+      frameStates[index] = 'loaded';
+      onLoad?.(index, existing);
+      onSettled?.();
+      return existing;
+    }
+    if (frameStates[index] === 'loading') {
+      if (onLoad) subscribeFrame(index, onLoad);
+      if (onSettled) {
+        existing.addEventListener('load', onSettled, { once: true });
+        existing.addEventListener('error', onSettled, { once: true });
+      }
+      return existing;
+    }
+  }
 
   const img = new Image();
   img.decoding = 'async';
-  img.fetchPriority = 'high';
-  frameCache.set(url, img);
-
-  img.addEventListener('load', () => {
-    notifyFrameListeners(frameIndex);
-  }, { once: true });
-
-  img.src = url;
-  if (img.complete && img.naturalWidth > 0) {
-    notifyFrameListeners(frameIndex);
+  if ('fetchPriority' in img) {
+    img.fetchPriority = priority;
   }
+  frameImages[index] = img;
+  frameStates[index] = 'loading';
+  if (onLoad) subscribeFrame(index, onLoad);
+
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    onSettled?.();
+  };
+
+  img.onload = () => {
+    frameStates[index] = 'loaded';
+    notifySubscribers(index, img);
+    finish();
+  };
+
+  img.onerror = () => {
+    frameStates[index] = 'error';
+    frameSubscribers.delete(index);
+    finish();
+  };
+
+  img.src = frameUrl(index);
+
+  if (isImageReady(img) && frameStates[index] === 'loading') {
+    frameStates[index] = 'loaded';
+    notifySubscribers(index, img);
+    finish();
+  }
+
   return img;
 }
 
 function pumpPreloadQueue() {
-  while (activePreloadCount < MAX_CONCURRENT_REQUESTS && preloadQueue.length > 0) {
-    const frameIndex = preloadQueue.shift();
-    const url = getFrameUrl(frameIndex);
-    const existing = frameCache.get(url);
-    if (existing && existing.complete && existing.naturalWidth > 0) {
-      continue;
-    }
-
-    activePreloadCount += 1;
-    const img = existing ?? new Image();
-    if (!existing) {
-      img.decoding = 'async';
-      img.fetchPriority = 'low';
-      frameCache.set(url, img);
-    }
-
-    let settled = false;
-    const settle = () => {
-      if (settled) return;
-      settled = true;
-      activePreloadCount = Math.max(0, activePreloadCount - 1);
+  while (activeLoads < PRELOAD_CONCURRENCY && preloadQueue.length > 0) {
+    const index = preloadQueue.shift();
+    if (isImageReady(frameImages[index])) continue;
+    activeLoads += 1;
+    loadFrameImage(index, null, 'low', () => {
+      activeLoads = Math.max(0, activeLoads - 1);
       pumpPreloadQueue();
-    };
-
-    img.addEventListener('load', () => {
-      notifyFrameListeners(frameIndex);
-      settle();
-    }, { once: true });
-    img.addEventListener('error', settle, { once: true });
-
-    if (!img.src) {
-      img.src = url;
-    }
-    if (img.complete) {
-      if (img.naturalWidth > 0) notifyFrameListeners(frameIndex);
-      settle();
-    }
+    });
   }
 }
 
-function enqueueFrame(frameIndex) {
-  if (frameIndex < 1 || frameIndex > ACTIVE.totalFrames) return;
-  const url = getFrameUrl(frameIndex);
-  const existing = frameCache.get(url);
-  if (existing && existing.complete && existing.naturalWidth > 0) return;
-  if (queuedUrls.has(url)) return;
-  queuedUrls.add(url);
-  preloadQueue.push(frameIndex);
+function enqueuePreload(index) {
+  if (index < 0 || index >= TOTAL_FRAMES) return;
+  if (isImageReady(frameImages[index]) || queuedFrames.has(index)) return;
+  queuedFrames.add(index);
+  preloadQueue.push(index);
 }
 
-function ensurePreloaderStarted() {
-  const firstImg = loadFrameImmediate(1);
-
-  if (preloaderSequence !== ACTIVE.folder) {
-    preloaderSequence = ACTIVE.folder;
-    preloadQueue.length = 0;
-    queuedUrls.clear();
-
-    // Load every 10th keyframe first so rapid scrubbing always has a crisp nearby fallback.
-    for (let frame = 10; frame <= ACTIVE.totalFrames; frame += 10) {
-      enqueueFrame(frame);
+function startBackgroundPreload() {
+  if (!preloadSeeded) {
+    preloadSeeded = true;
+    // Keyframes every 10th frame first so fast scrolling immediately hits crisp frames.
+    for (let i = 9; i < TOTAL_FRAMES; i += 10) {
+      enqueuePreload(i);
     }
-    if (ACTIVE.totalFrames % 10 !== 0) {
-      enqueueFrame(ACTIVE.totalFrames);
-    }
-    for (let frame = 2; frame <= ACTIVE.totalFrames; frame += 1) {
-      enqueueFrame(frame);
+    enqueuePreload(TOTAL_FRAMES - 1);
+    for (let i = 1; i < TOTAL_FRAMES; i += 1) {
+      enqueuePreload(i);
     }
   }
-
   pumpPreloadQueue();
-  return firstImg;
 }
 
-function prioritizeFrame(frameIndex) {
-  const url = getFrameUrl(frameIndex);
-  if (frameCache.has(url)) return;
-  const idx = preloadQueue.indexOf(frameIndex);
-  if (idx > 0) {
-    preloadQueue.splice(idx, 1);
-    preloadQueue.unshift(frameIndex);
-    pumpPreloadQueue();
+function prioritizeFrame(index) {
+  if (index < 0 || index >= TOTAL_FRAMES) return;
+  if (isImageReady(frameImages[index]) || frameStates[index] === 'loading') return;
+  const pos = preloadQueue.indexOf(index);
+  if (pos > 0) {
+    preloadQueue.splice(pos, 1);
+    preloadQueue.unshift(index);
+  } else if (pos === -1) {
+    queuedFrames.add(index);
+    preloadQueue.unshift(index);
   }
+  pumpPreloadQueue();
 }
 
-function getReadyImage(frameIndex) {
-  const img = frameCache.get(getFrameUrl(frameIndex));
-  return img && img.complete && img.naturalWidth > 0 ? img : null;
-}
+function findNearestReadyIndex(targetIndex, lastDrawnIndex) {
+  if (isImageReady(frameImages[targetIndex])) return targetIndex;
 
-function findNearestReadyFrame(desiredFrame) {
-  const exact = getReadyImage(desiredFrame);
-  if (exact) return { image: exact, frame: desiredFrame };
+  if (lastDrawnIndex >= 0 && lastDrawnIndex < TOTAL_FRAMES && isImageReady(frameImages[lastDrawnIndex])) {
+    return lastDrawnIndex;
+  }
 
-  for (let offset = 1; offset < ACTIVE.totalFrames; offset += 1) {
-    const prev = desiredFrame - offset;
-    if (prev >= 1) {
-      const img = getReadyImage(prev);
-      if (img) return { image: img, frame: prev };
+  for (let delta = 1; delta < TOTAL_FRAMES; delta += 1) {
+    const forward = targetIndex + delta;
+    if (forward < TOTAL_FRAMES && isImageReady(frameImages[forward])) {
+      return forward;
     }
-    const next = desiredFrame + offset;
-    if (next <= ACTIVE.totalFrames) {
-      const img = getReadyImage(next);
-      if (img) return { image: img, frame: next };
+    const backward = targetIndex - delta;
+    if (backward >= 0 && isImageReady(frameImages[backward])) {
+      return backward;
     }
   }
-  return { image: null, frame: 0 };
+
+  return 0;
 }
 
-/** Scroll-scrubbed, HiDPI WebP sequence canvas pinned to the hero container. */
-function ScrollFrameCanvas({ containerRef, onScrollProgress }) {
-  const wrapperRef = useRef(null);
-  const canvasRef = useRef(null);
-  const onProgressRef = useRef(onScrollProgress);
-  onProgressRef.current = onScrollProgress;
+/**
+ * Scroll-scrubbed hardware frame sequence across 0%–60% scroll.
+ * Uses native <img> compositing backed by StrictMode-safe new Image() preloading
+ * so Firefox and Chromium render reliably without GPU Canvas2D blanking.
+ */
+function ScrollFrameCanvas({ progress = 0 }) {
+  const imgRef = useRef(null);
+  const controllerRef = useRef(null);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext('2d', { alpha: false });
-    const triggerEl = containerRef?.current ?? wrapperRef.current;
-    if (!canvas || !context || !triggerEl) return undefined;
+  useLayoutEffect(() => {
+    const displayImg = imgRef.current;
+    if (!displayImg) return undefined;
 
-    const state = {
-      desired: 1,
-      lastDrawn: 0,
-      raf: 0,
-      dpr: 1,
-      width: window.innerWidth,
-      height: window.innerHeight,
+    const ctrl = {
+      disposed: false,
+      desiredIndex: 0,
+      lastDrawnIndex: -1,
+      direction: 1,
+      rafId: 0,
+      unsubs: new Set(),
+      updateProgress: null,
     };
-    let disposed = false;
+    controllerRef.current = ctrl;
 
-    const drawCover = (img) => {
-      const { width, height, dpr } = state;
-      if (!width || !height) return;
+    const renderFrame = (frameIndex) => {
+      if (ctrl.disposed) return;
 
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      context.fillStyle = FALLBACK_BG;
-      context.fillRect(0, 0, width, height);
+      const resolvedIndex = findNearestReadyIndex(frameIndex, ctrl.lastDrawnIndex);
+      const nextUrl = frameUrl(resolvedIndex);
 
-      if (!img?.naturalWidth || !img?.naturalHeight) return;
-
-      const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight);
-      const drawWidth = img.naturalWidth * scale;
-      const drawHeight = img.naturalHeight * scale;
-      const offsetX = (width - drawWidth) / 2;
-      const offsetY = (height - drawHeight) / 2;
-      context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
-    };
-
-    const drawCurrentFrame = () => {
-      if (disposed) return;
-      const { image, frame } = findNearestReadyFrame(state.desired);
-      if (!image) {
-        prioritizeFrame(state.desired);
-        drawCover(null);
-        return;
+      if (displayImg.dataset.frameIndex !== String(resolvedIndex)) {
+        displayImg.dataset.frameIndex = String(resolvedIndex);
+        displayImg.src = nextUrl;
       }
-      if (frame !== state.desired) {
-        prioritizeFrame(state.desired);
+      ctrl.lastDrawnIndex = resolvedIndex;
+
+      if (!isImageReady(frameImages[frameIndex])) {
+        requestFrameLoad(frameIndex);
       }
-      state.lastDrawn = frame;
-      drawCover(image);
+      for (let offset = 1; offset <= 3; offset += 1) {
+        const neighbor = frameIndex + ctrl.direction * offset;
+        if (neighbor >= 0 && neighbor < TOTAL_FRAMES) {
+          prioritizeFrame(neighbor);
+          frameImages[neighbor]?.decode?.().catch(() => {});
+        }
+      }
     };
 
-    const scheduleDraw = () => {
-      if (state.raf || disposed) return;
-      state.raf = requestAnimationFrame(() => {
-        state.raf = 0;
-        drawCurrentFrame();
+    const scheduleRender = (frameIndex = ctrl.desiredIndex) => {
+      if (ctrl.disposed) return;
+      ctrl.desiredIndex = frameIndex;
+      if (ctrl.rafId) return;
+      ctrl.rafId = requestAnimationFrame(() => {
+        ctrl.rafId = 0;
+        renderFrame(ctrl.desiredIndex);
       });
     };
 
-    const handleResize = () => {
-      state.width = window.innerWidth;
-      state.height = window.innerHeight;
-      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(state.width * state.dpr));
-      canvas.height = Math.max(1, Math.round(state.height * state.dpr));
-      drawCurrentFrame();
-    };
+    function requestFrameLoad(index, priority = 'high') {
+      if (index < 0 || index >= TOTAL_FRAMES) return;
+      if (isImageReady(frameImages[index])) return;
+      const unsub = subscribeFrame(index, (loadedIdx) => {
+        ctrl.unsubs.delete(unsub);
+        if (ctrl.disposed) return;
+        if (loadedIdx === ctrl.desiredIndex || loadedIdx === 0) {
+          requestAnimationFrame(() => {
+            if (!ctrl.disposed) renderFrame(ctrl.desiredIndex);
+          });
+        }
+      });
+      ctrl.unsubs.add(unsub);
+      loadFrameImage(index, null, priority);
+    }
 
-    const onFrameReady = (loadedFrame) => {
-      if (disposed) return;
-      if (
-        loadedFrame === state.desired
-        || !state.lastDrawn
-        || Math.abs(loadedFrame - state.desired) < Math.abs(state.lastDrawn - state.desired)
-      ) {
-        scheduleDraw();
+    ctrl.updateProgress = (value) => {
+      // Frames 1..TOTAL_FRAMES map to 0..60%; afterward the final frame stays locked.
+      const sequenceProgress = Math.max(0, Math.min(1, value / 0.6));
+      const nextIndex = Math.max(
+        0,
+        Math.min(TOTAL_FRAMES - 1, Math.round(sequenceProgress * (TOTAL_FRAMES - 1))),
+      );
+      if (nextIndex !== ctrl.desiredIndex) {
+        ctrl.direction = Math.sign(nextIndex - ctrl.desiredIndex) || ctrl.direction;
+        ctrl.desiredIndex = nextIndex;
+        scheduleRender(nextIndex);
+      }
+      if (!isImageReady(frameImages[nextIndex])) {
+        requestFrameLoad(nextIndex, 'high');
       }
     };
 
-    frameListeners.add(onFrameReady);
-    window.addEventListener('resize', handleResize);
-    handleResize();
-
-    const firstImg = ensurePreloaderStarted();
-    if (firstImg.complete && firstImg.naturalWidth > 0) {
-      state.lastDrawn = 1;
-      drawCover(firstImg);
-    }
-
-    const gsapContext = gsap.context(() => {
-      const playhead = { frame: 0 };
-      gsap.to(playhead, {
-        frame: ACTIVE.totalFrames - 1,
-        ease: 'none',
-        onUpdate: () => {
-          const nextDesired = Math.min(
-            ACTIVE.totalFrames,
-            Math.max(1, Math.round(playhead.frame) + 1),
-          );
-          if (nextDesired !== state.desired) {
-            state.desired = nextDesired;
-            scheduleDraw();
-          }
-        },
-        scrollTrigger: {
-          trigger: triggerEl,
-          start: 'top top',
-          end: '+=4500',
-          scrub: 0.5,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            onProgressRef.current?.(Math.max(0, Math.min(1, self.progress)));
-          },
-        },
+    const firstReadyUnsub = subscribeFrame(0, () => {
+      ctrl.unsubs.delete(firstReadyUnsub);
+      if (ctrl.disposed) return;
+      requestAnimationFrame(() => {
+        if (!ctrl.disposed) renderFrame(ctrl.desiredIndex);
       });
-    }, triggerEl);
+      startBackgroundPreload();
+    });
+    ctrl.unsubs.add(firstReadyUnsub);
+
+    const firstImage = loadFrameImage(0, null, 'high');
+    if (isImageReady(firstImage)) {
+      ctrl.unsubs.delete(firstReadyUnsub);
+      requestAnimationFrame(() => {
+        if (!ctrl.disposed) renderFrame(ctrl.desiredIndex);
+      });
+      startBackgroundPreload();
+    } else {
+      scheduleRender(0);
+    }
 
     return () => {
-      disposed = true;
-      frameListeners.delete(onFrameReady);
-      window.removeEventListener('resize', handleResize);
-      if (state.raf) cancelAnimationFrame(state.raf);
-      gsapContext.revert();
+      ctrl.disposed = true;
+      if (ctrl.rafId) cancelAnimationFrame(ctrl.rafId);
+      for (const unsub of ctrl.unsubs) unsub();
+      ctrl.unsubs.clear();
+      controllerRef.current = null;
     };
-  }, [containerRef]);
+  }, []);
+
+  useEffect(() => {
+    controllerRef.current?.updateProgress?.(progress);
+  }, [progress]);
+
+  const isTransitioningOut = progress > 0.6;
+  const fade = !isTransitioningOut ? 1 : 1 - 0.78 * Math.min(1, (progress - 0.6) / 0.08);
+  const blur = !isTransitioningOut ? 0 : Math.min(4, ((progress - 0.6) / 0.08) * 4);
+  const mediaStyle = isTransitioningOut
+    ? { opacity: fade, filter: `blur(${blur.toFixed(2)}px)`, transition: 'opacity 250ms linear, filter 250ms linear' }
+    : undefined;
 
   return (
     <div
-      ref={wrapperRef}
       className="scroll-frame-scene pointer-events-none absolute inset-0 z-0 h-screen w-full overflow-hidden"
       aria-label="Laptop hardware scroll sequence"
     >
-      <canvas
-        ref={canvasRef}
-        className="scroll-frame-canvas block h-screen w-full"
-        aria-label={`${ACTIVE.totalFrames}-frame laptop hardware animation`}
-        role="img"
+      <img
+        ref={imgRef}
+        src={frameUrl(0)}
+        alt={`${TOTAL_FRAMES}-frame laptop hardware animation`}
+        decoding="sync"
+        fetchPriority="high"
+        draggable={false}
+        className="scroll-frame-canvas block h-full w-full select-none object-cover object-center"
+        style={mediaStyle}
       />
     </div>
   );

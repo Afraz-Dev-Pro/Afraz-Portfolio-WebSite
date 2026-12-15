@@ -1,5 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
+import { useState } from 'react';
 import { PROFILE_CONFIG, projects, telemetryFallback } from '../../data/portfolioData.js';
 import { useScrollContext } from '../../context/ScrollContext.jsx';
 import BootTerminal from './BootTerminal.jsx';
@@ -8,7 +7,17 @@ import HandshakeCard from './HandshakeCard.jsx';
 import InteractivePrompt from './InteractivePrompt.jsx';
 import RuntimeSwitcher from './RuntimeSwitcher.jsx';
 
-/** Pixel-sharp HTML screen bezel, hidden until 88% scroll and fully interactive by 98%. */
+export function getViewForProgress(progress) {
+  if (progress < 0.75) return 'boot';
+  if (progress < 0.85) return 'git';
+  if (progress < 0.94) return 'runtime';
+  return 'handshake';
+}
+
+/**
+ * Pixel-sharp glassmorphic HTML phase panel, entering at the end of the 0%–60% hardware sequence.
+ * Only mounts the active phase so inactive cross-origin frames/controls never intercept pointer events or bleed across layers.
+ */
 export default function ScreenDisplay({
   children,
   progress: progressProp,
@@ -18,34 +27,60 @@ export default function ScreenDisplay({
 }) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
-  const [internalView, setInternalView] = useState('boot');
+  const [internalView, setInternalView] = useState(() => getViewForProgress(progress));
   const [runtimeService, setRuntimeService] = useState('android-runtime.service');
-  const view = activeViewProp ?? internalView;
+
+  const scrollView = getViewForProgress(progress);
+  const view = activeViewProp ?? (progress >= 0.6 ? scrollView : internalView);
   const setView = onViewChange ?? setInternalView;
 
-  const opacity = progress < 0.88 ? 0 : Math.min(1, Math.max(0, (progress - 0.88) / 0.10));
-  const isVisible = progress >= 0.88;
-  const isInteractive = progress >= 0.95;
-  const contentRef = useRef(null);
-
-  useLayoutEffect(() => {
-    if (!contentRef.current || !isVisible) return undefined;
-    const tween = gsap.fromTo(
-      contentRef.current,
-      { autoAlpha: 0, y: 12, filter: 'blur(3px)' },
-      { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.42, ease: 'power2.out', overwrite: true },
-    );
-    return () => tween.kill();
-  }, [view, isVisible]);
+  const entryProgress = progress < 0.6 ? 0 : Math.min(1, Math.max(0, (progress - 0.6) / 0.04));
+  const isVisible = progress >= 0.6;
 
   if (!isVisible) return null;
 
+  const translateYOffset = (1 - entryProgress) * 14;
+  const scaleFactor = 0.97 + entryProgress * 0.03;
+
   const screenContent = children ?? (
     <>
-      {view === 'boot' && <BootTerminal progress={progress} profileConfig={PROFILE_CONFIG} showStaticPrompt={false} forceVisible />}
-      {view === 'git' && <GitReleaseLog progress={progress} projects={projects} telemetry={telemetryFallback} profileConfig={PROFILE_CONFIG} forceVisible />}
-      {view === 'runtime' && <RuntimeSwitcher progress={progress} projects={projects} activeService={runtimeService} onServiceChange={setRuntimeService} forceVisible />}
-      {view === 'handshake' && <HandshakeCard progress={progress} profileConfig={PROFILE_CONFIG} forceVisible />}
+      {view === 'boot' && (
+        <BootTerminal
+          progress={progress}
+          profileConfig={PROFILE_CONFIG}
+          showStaticPrompt={false}
+          forceVisible
+          isActive
+        />
+      )}
+      {view === 'git' && (
+        <GitReleaseLog
+          progress={progress}
+          projects={projects}
+          telemetry={telemetryFallback}
+          profileConfig={PROFILE_CONFIG}
+          forceVisible
+          isActive
+        />
+      )}
+      {view === 'runtime' && (
+        <RuntimeSwitcher
+          progress={progress}
+          projects={projects}
+          activeService={runtimeService}
+          onServiceChange={setRuntimeService}
+          forceVisible
+          isActive
+        />
+      )}
+      {view === 'handshake' && (
+        <HandshakeCard
+          progress={progress}
+          profileConfig={PROFILE_CONFIG}
+          forceVisible
+          isActive
+        />
+      )}
     </>
   );
 
@@ -53,29 +88,21 @@ export default function ScreenDisplay({
     <div
       aria-label="Laptop display"
       data-active-act={activeAct ?? context.activeAct}
+      data-active-phase={view}
+      className="pointer-events-auto absolute left-1/2 top-[53%] z-20 flex h-[calc(100vh-118px)] w-[94vw] max-w-[1400px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0a1428]/55 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_60px_rgba(56,189,248,0.08),0_32px_100px_rgba(0,0,0,0.65)] backdrop-blur-2xl sm:p-2 md:top-[51.5%] md:h-auto md:max-h-[calc(100vh-112px)] md:w-[min(94vw,1380px,130vh)] md:aspect-[1.6/1]"
       style={{
-        position: 'absolute',
-        zIndex: 15,
-        left: '50%',
-        top: '50%',
-        width: 'min(94vw, 1440px, 132vh)',
-        maxHeight: 'calc(100vh - 104px)',
-        aspectRatio: '1.6 / 1',
-        transform: 'translate(-50%, -50%)',
-        padding: 'clamp(5px, .8vw, 12px)',
-        border: '1px solid rgba(255,255,255,.24)',
-        borderRadius: 'clamp(7px, 1vw, 14px)',
-        background: 'linear-gradient(145deg, #292929, #000000 38%, #141414)',
-        boxShadow: '0 0 54px rgba(255,255,255,.08), 0 32px 100px rgba(0,0,0,.6)',
-        opacity,
-        pointerEvents: isInteractive ? 'auto' : 'none',
-        overflow: 'hidden',
+        opacity: entryProgress,
+        transform: `translate(-50%, calc(-50% + ${translateYOffset.toFixed(2)}px)) scale(${scaleFactor.toFixed(4)})`,
       }}
     >
-      <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', borderRadius: 4, background: '#000000' }}>
-        <div ref={contentRef} style={{ width: '100%', height: 'calc(100% - 68px)', overflow: 'hidden' }}>
+      <div className="relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0a1428]/45">
+        <div
+          key={children ? 'custom' : view}
+          className="animate-runtime-swap pointer-events-auto relative z-20 min-h-0 flex-1 overflow-hidden"
+        >
           {screenContent}
         </div>
+
         <InteractivePrompt
           progress={progress}
           scrollToProgress={context.scrollToProgress}

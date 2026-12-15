@@ -9,8 +9,10 @@ import {
   ChevronRight,
   Compass,
   FileText,
+  Globe,
   IndianRupee,
   Layers,
+  Lock,
   Package,
   ScanLine,
   Search,
@@ -24,10 +26,10 @@ import { PROFILE_CONFIG, projects as defaultProjects } from '../../data/portfoli
 const ANDROID_IDS = ['campusos', 'afraga', 'afraz-kolkata'];
 
 const MANGA_ITEMS = [
-  { id: 'm1', title: 'Starlight Circuit', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-zinc-500/25 via-zinc-900/90 to-black' },
-  { id: 'm2', title: 'Iron Blade Protocol', genre: 'Action', source: 'Ext-Beta', palette: 'from-neutral-600/25 via-zinc-900/90 to-black' },
-  { id: 'm3', title: 'Midnight Kernel', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-stone-500/25 via-zinc-900/90 to-black' },
-  { id: 'm4', title: 'Monsoon Echoes', genre: 'Slice', source: 'Ext-Gamma', palette: 'from-neutral-500/25 via-zinc-900/90 to-black' },
+  { id: 'm1', title: 'Starlight Circuit', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-[#38bdf8]/25 via-[#0a1428] to-[#060d1c]' },
+  { id: 'm2', title: 'Iron Blade Protocol', genre: 'Action', source: 'Ext-Beta', palette: 'from-[#a855f7]/25 via-[#0a1428] to-[#060d1c]' },
+  { id: 'm3', title: 'Midnight Kernel', genre: 'Sci-Fi', source: 'Ext-Alpha', palette: 'from-[#22d3ee]/25 via-[#0a1428] to-[#060d1c]' },
+  { id: 'm4', title: 'Monsoon Echoes', genre: 'Slice', source: 'Ext-Gamma', palette: 'from-slate-500/25 via-[#0a1428] to-[#060d1c]' },
 ];
 
 const CONSTELLATION_NODES = [
@@ -72,22 +74,22 @@ function CampusOSMock() {
   const formatInr = (paise) => `₹${(paise / 100).toFixed(2)}`;
 
   return (
-    <div className="flex h-full flex-col justify-between bg-black p-3 text-ink">
+    <div className="flex h-full flex-col justify-between bg-[#060d1c] p-3 text-slate-100">
       <div>
         <div className="flex items-center justify-between text-[10px]">
-          <span className="font-semibold text-electric">CampusOS</span>
-          <span className="rounded bg-terminalGreen/15 px-1.5 py-0.5 text-[9px] text-terminalGreen">
+          <span className="font-semibold text-[#38bdf8]">CampusOS</span>
+          <span className="rounded bg-[#22d3ee]/15 px-1.5 py-0.5 text-[9px] text-[#22d3ee]">
             OFFLINE ROOM DB
           </span>
         </div>
 
         {/* Sub-view switcher */}
-        <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-space p-1 text-[10px]">
+        <div className="mt-2 grid grid-cols-2 gap-1 rounded-lg border border-white/10 bg-[#0a1428] p-1 text-[10px]">
           <button
             type="button"
             onClick={() => setSubTab('bunk')}
             className={`rounded-md py-1 font-medium transition ${
-              subTab === 'bunk' ? 'bg-electric text-space' : 'text-muted hover:text-ink'
+              subTab === 'bunk' ? 'bg-[#38bdf8] text-[#0a1428]' : 'text-slate-400 hover:text-white'
             }`}
           >
             Bunk Meter
@@ -96,7 +98,7 @@ function CampusOSMock() {
             type="button"
             onClick={() => setSubTab('upi')}
             className={`rounded-md py-1 font-medium transition ${
-              subTab === 'upi' ? 'bg-electric text-space' : 'text-muted hover:text-ink'
+              subTab === 'upi' ? 'bg-[#38bdf8] text-[#0a1428]' : 'text-slate-400 hover:text-white'
             }`}
           >
             UPI Split
@@ -104,20 +106,20 @@ function CampusOSMock() {
         </div>
 
         {subTab === 'bunk' ? (
-          <div className="mt-2.5 space-y-2 rounded-xl border border-zinc-400/15 bg-space/80 p-2.5">
+          <div className="mt-2.5 space-y-2 rounded-xl border border-white/10 bg-[#0a1428]/80 p-2.5">
             <div className="flex items-baseline justify-between">
-              <span className="text-[10px] text-muted">CS-304 · Cryptography</span>
-              <span className={`text-base font-bold ${pct >= 75 ? 'text-terminalGreen' : 'text-orange-300'}`}>
+              <span className="text-[10px] text-slate-400">CS-304 · Cryptography</span>
+              <span className={`text-base font-bold ${pct >= 75 ? 'text-[#22d3ee]' : 'text-[#a855f7]'}`}>
                 {pct}%
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               <div
-                className={`h-full transition-all ${pct >= 75 ? 'bg-terminalGreen' : 'bg-orange-400'}`}
+                className={`h-full transition-all ${pct >= 75 ? 'bg-[#22d3ee]' : 'bg-[#a855f7]'}`}
                 style={{ width: `${Math.min(100, pct)}%` }}
               />
             </div>
-            <div className="text-[10px] text-muted">
+            <div className="text-[10px] text-slate-400">
               {pct >= 75
                 ? `Safe margin: ${safeToBunk} class${safeToBunk === 1 ? '' : 'es'} skippable (75% target)`
                 : `Attend next ${neededFor75} class${neededFor75 === 1 ? '' : 'es'} to hit 75%`}
@@ -129,63 +131,63 @@ function CampusOSMock() {
                   setAttended((v) => v + 1);
                   setTotal((v) => v + 1);
                 }}
-                className="rounded-md border border-terminalGreen/40 bg-terminalGreen/15 py-1 text-terminalGreen hover:bg-terminalGreen/25"
+                className="rounded-md border border-[#22d3ee]/40 bg-[#22d3ee]/15 py-1 text-[#22d3ee] hover:bg-[#22d3ee]/25"
               >
                 + Attended ({attended})
               </button>
               <button
                 type="button"
                 onClick={() => setTotal((v) => v + 1)}
-                className="rounded-md border border-zinc-400/25 bg-terminal py-1 text-ink hover:border-electric/40"
+                className="rounded-md border border-white/15 bg-white/[0.04] py-1 text-slate-200 hover:border-[#38bdf8]/40"
               >
                 + Bunked ({total - attended})
               </button>
             </div>
           </div>
         ) : (
-          <div className="mt-2.5 space-y-2 rounded-xl border border-zinc-400/15 bg-space/80 p-2.5">
+          <div className="mt-2.5 space-y-2 rounded-xl border border-white/10 bg-[#0a1428]/80 p-2.5">
             <div className="flex items-center justify-between text-[10px]">
-              <span className="flex items-center gap-1 text-muted">
-                <IndianRupee className="h-3 w-3 text-electric" />
+              <span className="flex items-center gap-1 text-slate-400">
+                <IndianRupee className="h-3 w-3 text-[#38bdf8]" />
                 BigDecimal Splitter
               </span>
-              <span className="text-terminalGreen">{formatInr(amountPaise)}</span>
+              <span className="text-[#22d3ee]">{formatInr(amountPaise)}</span>
             </div>
             <div className="flex items-center justify-between gap-1 text-[10px]">
               <button
                 type="button"
                 onClick={() => setAmountPaise((v) => Math.max(10000, v - 5000))}
-                className="rounded border border-zinc-400/25 px-2 py-0.5 hover:border-electric/50"
+                className="rounded border border-white/15 px-2 py-0.5 hover:border-[#38bdf8]/50"
               >
                 -₹50
               </button>
-              <span className="text-ink">{members} peers</span>
+              <span className="text-white">{members} peers</span>
               <button
                 type="button"
                 onClick={() => setAmountPaise((v) => v + 5000)}
-                className="rounded border border-zinc-400/25 px-2 py-0.5 hover:border-electric/50"
+                className="rounded border border-white/15 px-2 py-0.5 hover:border-[#38bdf8]/50"
               >
                 +₹50
               </button>
             </div>
-            <div className="flex items-center justify-between rounded-lg bg-terminal p-2 text-[10px]">
-              <span className="text-muted">Per UPI share</span>
-              <span className="font-semibold text-electric">{formatInr(perPersonPaise)}</span>
+            <div className="flex items-center justify-between rounded-lg bg-[#060d1c] p-2 text-[10px]">
+              <span className="text-slate-400">Per UPI share</span>
+              <span className="font-semibold text-[#38bdf8]">{formatInr(perPersonPaise)}</span>
             </div>
-            <div className="flex items-center justify-between text-[9px] text-muted">
+            <div className="flex items-center justify-between text-[9px] text-slate-400">
               <span>Remainder: {formatInr(remainderPaise)}</span>
               <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={() => setMembers((m) => Math.max(2, m - 1))}
-                  className="rounded border border-zinc-400/25 px-1.5 py-0.5 text-ink"
+                  className="rounded border border-white/15 px-1.5 py-0.5 text-white"
                 >
                   -
                 </button>
                 <button
                   type="button"
                   onClick={() => setMembers((m) => Math.min(8, m + 1))}
-                  className="rounded border border-zinc-400/25 px-1.5 py-0.5 text-ink"
+                  className="rounded border border-white/15 px-1.5 py-0.5 text-white"
                 >
                   +
                 </button>
@@ -196,17 +198,17 @@ function CampusOSMock() {
       </div>
 
       {/* Bottom utility chips */}
-      <div className="grid grid-cols-3 gap-1 border-t border-zinc-400/15 pt-2 text-[9px] text-muted">
-        <span className="flex items-center justify-center gap-1 rounded bg-space/80 py-1">
-          <Calendar className="h-2.5 w-2.5 text-electric" />
+      <div className="grid grid-cols-3 gap-1 border-t border-white/10 pt-2 text-[9px] text-slate-400">
+        <span className="flex items-center justify-center gap-1 rounded bg-[#0a1428]/80 py-1">
+          <Calendar className="h-2.5 w-2.5 text-[#38bdf8]" />
           Timetable
         </span>
-        <span className="flex items-center justify-center gap-1 rounded bg-space/80 py-1">
-          <ScanLine className="h-2.5 w-2.5 text-terminalGreen" />
+        <span className="flex items-center justify-center gap-1 rounded bg-[#0a1428]/80 py-1">
+          <ScanLine className="h-2.5 w-2.5 text-[#22d3ee]" />
           ML Scan
         </span>
-        <span className="flex items-center justify-center gap-1 rounded bg-space/80 py-1">
-          <FileText className="h-2.5 w-2.5 text-zinc-300" />
+        <span className="flex items-center justify-center gap-1 rounded bg-[#0a1428]/80 py-1">
+          <FileText className="h-2.5 w-2.5 text-[#a855f7]" />
           PDF Gen
         </span>
       </div>
@@ -231,11 +233,11 @@ function AfragaMock() {
   };
 
   return (
-    <div className="relative flex h-full flex-col justify-between bg-black p-3 text-ink">
+    <div className="relative flex h-full flex-col justify-between bg-[#060d1c] p-3 text-slate-100">
       <div>
         <div className="flex items-center justify-between text-[10px]">
-          <span className="font-semibold tracking-wide text-ink">AFRAGA // {dockTab.toUpperCase()}</span>
-          <Search className="h-3 w-3 text-muted" />
+          <span className="font-semibold tracking-wide text-white">AFRAGA // {dockTab.toUpperCase()}</span>
+          <Search className="h-3 w-3 text-slate-400" />
         </div>
 
         {/* Extension source filters */}
@@ -247,8 +249,8 @@ function AfragaMock() {
               onClick={() => setGenre(tag)}
               className={`rounded-full border px-2 py-0.5 transition ${
                 genre === tag
-                  ? 'border-white/60 bg-white/15 text-ink'
-                  : 'border-zinc-700 bg-zinc-950 text-muted hover:text-ink'
+                  ? 'border-[#38bdf8]/60 bg-[#38bdf8]/20 text-white'
+                  : 'border-white/10 bg-[#0a1428] text-slate-400 hover:text-white'
               }`}
             >
               {tag}
@@ -265,19 +267,19 @@ function AfragaMock() {
                 key={item.id}
                 type="button"
                 onClick={() => toggleSave(item.id)}
-                className={`group relative flex h-24 flex-col justify-between rounded-xl border border-white/10 bg-gradient-to-br ${item.palette} p-2 text-left transition hover:border-white/50`}
+                className={`group relative flex h-24 flex-col justify-between rounded-xl border border-white/10 bg-gradient-to-br ${item.palette} p-2 text-left transition hover:border-[#38bdf8]/50`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="rounded bg-black/65 px-1.5 py-0.5 text-[8px] text-white/80">
+                  <span className="rounded bg-black/60 px-1.5 py-0.5 text-[8px] text-white/85">
                     {item.source}
                   </span>
                   <Bookmark
-                    className={`h-3 w-3 ${isBookmarked ? 'fill-electric text-electric' : 'text-white/50'}`}
+                    className={`h-3 w-3 ${isBookmarked ? 'fill-[#22d3ee] text-[#22d3ee]' : 'text-white/50'}`}
                   />
                 </div>
                 <div>
                   <div className="text-[10px] font-semibold leading-tight text-white">{item.title}</div>
-                  <div className="text-[8px] text-zinc-300">{item.genre}</div>
+                  <div className="text-[8px] text-slate-300">{item.genre}</div>
                 </div>
               </button>
             );
@@ -286,7 +288,7 @@ function AfragaMock() {
       </div>
 
       {/* Floating glassmorphic dock */}
-      <div className="mx-auto mb-0.5 flex w-full items-center justify-around rounded-full border border-white/15 bg-white/10 px-2 py-1.5 backdrop-blur-md">
+      <div className="mx-auto mb-0.5 flex w-full items-center justify-around rounded-full border border-white/15 bg-[#0a1428]/80 px-2 py-1.5 backdrop-blur-md">
         {[
           { id: 'Library', icon: Layers },
           { id: 'Browse', icon: Compass },
@@ -297,7 +299,7 @@ function AfragaMock() {
             type="button"
             onClick={() => setDockTab(id)}
             className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] transition ${
-              dockTab === id ? 'bg-electric/25 text-electric' : 'text-zinc-300 hover:text-white'
+              dockTab === id ? 'bg-[#38bdf8]/25 text-[#38bdf8]' : 'text-slate-300 hover:text-white'
             }`}
           >
             <Icon className="h-3 w-3" />
@@ -320,21 +322,21 @@ function AfrazKolkataMock() {
   ];
 
   return (
-    <div className="flex h-full flex-col justify-between bg-black p-3 text-ink">
+    <div className="flex h-full flex-col justify-between bg-[#060d1c] p-3 text-slate-100">
       <div>
         <div className="flex items-center justify-between text-[10px]">
-          <span className="font-semibold text-terminalGreen">Afraz Kolkata</span>
-          <span className="rounded border border-zinc-400/25 px-1.5 py-0.5 text-[8px] text-muted">
+          <span className="font-semibold text-[#22d3ee]">Afraz Kolkata</span>
+          <span className="rounded border border-white/15 px-1.5 py-0.5 text-[8px] text-slate-400">
             NATIVE APK
           </span>
         </div>
 
-        <div className="mt-2.5 rounded-xl border border-terminalGreen/30 bg-terminalGreen/10 p-2.5">
+        <div className="mt-2.5 rounded-xl border border-[#22d3ee]/30 bg-[#22d3ee]/10 p-2.5">
           <div className="flex items-center gap-2">
-            <Package className="h-4 w-4 text-terminalGreen" />
+            <Package className="h-4 w-4 text-[#22d3ee]" />
             <div>
-              <div className="text-[11px] font-semibold text-ink">APK Release Pipeline</div>
-              <div className="text-[9px] text-muted">Iterative Kotlin utility builds</div>
+              <div className="text-[11px] font-semibold text-white">APK Release Pipeline</div>
+              <div className="text-[9px] text-slate-400">Iterative Kotlin utility builds</div>
             </div>
           </div>
         </div>
@@ -347,16 +349,16 @@ function AfrazKolkataMock() {
               onClick={() => setSelectedRelease(rel.tag)}
               className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-[10px] transition ${
                 selectedRelease === rel.tag
-                  ? 'border-electric/50 bg-electric/15 text-ink'
-                  : 'border-zinc-400/15 bg-space/70 text-muted hover:text-ink'
+                  ? 'border-[#38bdf8]/50 bg-[#38bdf8]/15 text-white'
+                  : 'border-white/10 bg-[#0a1428]/70 text-slate-400 hover:text-white'
               }`}
             >
               <div>
-                <div className="font-semibold text-electric">{rel.tag}</div>
-                <div className="text-[9px] text-muted">{rel.label}</div>
+                <div className="font-semibold text-[#38bdf8]">{rel.tag}</div>
+                <div className="text-[9px] text-slate-400">{rel.label}</div>
               </div>
               <CheckCircle2
-                className={`h-3.5 w-3.5 ${selectedRelease === rel.tag ? 'text-terminalGreen' : 'text-zinc-600'}`}
+                className={`h-3.5 w-3.5 ${selectedRelease === rel.tag ? 'text-[#22d3ee]' : 'text-slate-600'}`}
               />
             </button>
           ))}
@@ -366,37 +368,13 @@ function AfrazKolkataMock() {
       <button
         type="button"
         onClick={() => setOfflineMode((v) => !v)}
-        className="flex items-center justify-between rounded-lg border border-zinc-400/20 bg-space/90 px-2.5 py-2 text-[10px]"
+        className="flex items-center justify-between rounded-lg border border-white/10 bg-[#0a1428]/90 px-2.5 py-2 text-[10px]"
       >
-        <span className="text-muted">Offline local utility cache</span>
-        <span className={offlineMode ? 'text-terminalGreen' : 'text-orange-300'}>
+        <span className="text-slate-400">Offline local utility cache</span>
+        <span className={offlineMode ? 'text-[#22d3ee]' : 'text-[#a855f7]'}>
           {offlineMode ? 'ENABLED' : 'PAUSED'}
         </span>
       </button>
-    </div>
-  );
-}
-
-function LiveWebsitePreview({ project }) {
-  if (!project?.liveUrl) return <StarryOpeningBook project={project} />;
-
-  return (
-    <div className="flex h-full min-h-[260px] w-full flex-col overflow-hidden rounded-xl border border-zinc-700 bg-black">
-      <div className="flex items-center justify-between gap-2 border-b border-zinc-800 bg-black px-3 py-2 font-mono text-[9px] text-zinc-400 sm:text-[10px]">
-        <span className="truncate">{project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
-        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">
-          Open site <ArrowUpRight className="h-3 w-3" />
-        </a>
-      </div>
-      <iframe
-        title={`${project.title} live website preview`}
-        src={project.liveUrl}
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-        sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
-        className="min-h-0 flex-1 border-0 bg-black"
-        style={{ filter: 'grayscale(1)' }}
-      />
     </div>
   );
 }
@@ -410,7 +388,7 @@ function StarryOpeningBook({ project }) {
 
   if (project?.screenshot) {
     return (
-      <div className="flex h-full w-full items-center justify-center rounded-xl border border-zinc-700 bg-black p-3">
+      <div className="flex h-full w-full items-center justify-center rounded-xl border border-white/10 bg-[#060d1c] p-3">
         <img
           src={project.screenshot}
           alt={project.title}
@@ -421,8 +399,7 @@ function StarryOpeningBook({ project }) {
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-xl border border-zinc-700 bg-gradient-to-br from-zinc-900 via-black to-black p-4">
-      {/* Starry backdrop */}
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden rounded-lg bg-gradient-to-br from-[#0f1f3d] via-[#060d1c] to-black p-4">
       {STAR_COORDS.map((star, idx) => (
         <span
           key={idx}
@@ -432,38 +409,35 @@ function StarryOpeningBook({ project }) {
         />
       ))}
 
-      {/* Top header */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-white">
-          <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
+          <Sparkles className="h-3.5 w-3.5 text-[#38bdf8]" />
           <span>STARRY DRAFTING STAGE</span>
         </div>
         <button
           type="button"
           onClick={() => setIsOpen((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-zinc-500/50 bg-white/10 px-2.5 py-1 text-[10px] text-white transition hover:bg-white/15"
+          className="inline-flex items-center gap-1.5 rounded-md border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] text-white transition hover:bg-white/15"
         >
           <BookOpen className="h-3 w-3" />
           {isOpen ? 'Close 3D Book' : 'Open 3D Book'}
         </button>
       </div>
 
-      {/* Interactive 3D opening book */}
       <div
         className="relative z-10 my-2 flex flex-1 items-center justify-center"
         style={{ perspective: '1000px' }}
       >
         <div className="relative grid h-full max-h-[250px] w-full max-w-[540px] grid-cols-1 gap-2 sm:grid-cols-2">
-          {/* Left cover / Vision board */}
           <div
-            className="flex flex-col justify-between rounded-l-xl rounded-r-md border border-zinc-600/50 bg-gradient-to-br from-zinc-900 to-black p-3 shadow-xl transition-transform duration-500"
+            className="flex flex-col justify-between rounded-l-xl rounded-r-md border border-white/15 bg-gradient-to-br from-[#0a1428] to-black p-3 shadow-xl transition-transform duration-500"
             style={{
               transformOrigin: 'right center',
               transform: isOpen ? 'rotateY(6deg)' : 'rotateY(22deg) scale(0.97)',
             }}
           >
             <div>
-              <div className="text-[10px] tracking-[0.14em] text-zinc-300">
+              <div className="text-[10px] tracking-[0.14em] text-[#38bdf8]">
                 {isOpen ? 'PAGE I · VISION BOARD' : 'COVER · LOCKED DRAFT'}
               </div>
               <div className="mt-1 font-sans text-sm font-semibold text-white">
@@ -471,42 +445,40 @@ function StarryOpeningBook({ project }) {
               </div>
               {isOpen ? (
                 <div className="mt-2 space-y-1.5 text-[10px]">
-                  <div className="rounded-lg border border-zinc-500/25 bg-white/5 p-2">
+                  <div className="rounded-lg border border-white/10 bg-white/5 p-2">
                     <div className="font-semibold text-white">Lyra · Signal Cartographer</div>
-                    <div className="text-zinc-300/75">Motif: Starlight ink &amp; cipher compass</div>
+                    <div className="text-slate-300/75">Motif: Starlight ink &amp; cipher compass</div>
                   </div>
-                  <div className="rounded-lg border border-zinc-500/25 bg-white/5 p-2">
+                  <div className="rounded-lg border border-white/10 bg-white/5 p-2">
                     <div className="font-semibold text-white">Kael · Chronos Keeper</div>
-                    <div className="text-zinc-300/75">Motif: Fractured glass &amp; quiet archive</div>
+                    <div className="text-slate-300/75">Motif: Fractured glass &amp; quiet archive</div>
                   </div>
                 </div>
               ) : (
-                <p className="mt-2 text-[11px] text-zinc-300/80">
+                <p className="mt-2 text-[11px] text-slate-300/80">
                   Click &ldquo;Open 3D Book&rdquo; to unfold the character vision board and plot constellation.
                 </p>
               )}
             </div>
-            <div className="text-[9px] text-zinc-400">Multi-user drafting workspace</div>
+            <div className="text-[9px] text-slate-400">Multi-user drafting workspace</div>
           </div>
 
-          {/* Right page / Plot constellation */}
           <div
-            className="flex flex-col justify-between rounded-r-xl rounded-l-md border border-zinc-300 bg-zinc-100 p-3 text-zinc-950 shadow-xl transition-transform duration-500"
+            className="flex flex-col justify-between rounded-r-xl rounded-l-md border border-slate-300 bg-slate-100 p-3 text-slate-950 shadow-xl transition-transform duration-500"
             style={{
               transformOrigin: 'left center',
               transform: isOpen ? 'rotateY(-6deg)' : 'rotateY(-28deg) scale(0.95)',
               opacity: isOpen ? 1 : 0.45,
             }}
           >
-            <div className="flex items-center justify-between text-[10px] font-semibold text-zinc-950">
+            <div className="flex items-center justify-between text-[10px] font-semibold text-slate-950">
               <span>PAGE II · PLOT CONSTELLATION</span>
-              <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[9px] text-zinc-800">
+              <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[9px] text-slate-800">
                 Interactive
               </span>
             </div>
 
-            {/* Interactive SVG constellation */}
-            <svg viewBox="0 0 100 90" className="my-1 h-28 w-full rounded-lg bg-black p-1">
+            <svg viewBox="0 0 100 90" className="my-1 h-28 w-full rounded-lg bg-[#060d1c] p-1">
               {CONSTELLATION_EDGES.map(([fromId, toId]) => {
                 const from = CONSTELLATION_NODES.find((n) => n.id === fromId);
                 const to = CONSTELLATION_NODES.find((n) => n.id === toId);
@@ -519,7 +491,7 @@ function StarryOpeningBook({ project }) {
                     y1={from.y}
                     x2={to.x}
                     y2={to.y}
-                    stroke={isConnected ? '#FFFFFF' : '#71717A'}
+                    stroke={isConnected ? '#38bdf8' : '#64748b'}
                     strokeOpacity={isConnected ? 0.95 : 0.45}
                     strokeWidth={isConnected ? 1.4 : 0.8}
                   />
@@ -537,13 +509,13 @@ function StarryOpeningBook({ project }) {
                       cx={node.x}
                       cy={node.y}
                       r={selected ? 5.5 : 3.6}
-                      fill={selected ? '#FFFFFF' : '#A1A1AA'}
+                      fill={selected ? '#22d3ee' : '#94a3b8'}
                     />
                     <text
                       x={node.x}
                       y={node.y - 7}
                       textAnchor="middle"
-                      fill="#E4E4E7"
+                      fill="#e2e8f0"
                       fontSize="5.5"
                       fontFamily="JetBrains Mono, monospace"
                     >
@@ -554,18 +526,114 @@ function StarryOpeningBook({ project }) {
               })}
             </svg>
 
-            <div className="rounded border border-zinc-300 bg-white px-2 py-1 text-[10px] text-zinc-950">
+            <div className="rounded border border-slate-300 bg-white px-2 py-1 text-[10px] text-slate-950">
               <span className="font-semibold">{selectedNode.label}:</span> {selectedNode.arc}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Footer note */}
-      <div className="relative z-10 flex items-center justify-between text-[10px] text-zinc-300/75">
+      <div className="relative z-10 flex items-center justify-between text-[10px] text-slate-300/75">
         <span>Click constellation stars to inspect plot links</span>
         <span>Monochrome Starry Theme</span>
       </div>
+    </div>
+  );
+}
+
+function MacWebFrame({ project }) {
+  const [previewMode, setPreviewMode] = useState(project?.liveUrl ? 'live' : 'book');
+
+  if (!project?.liveUrl || previewMode === 'book') {
+    return (
+      <div className="flex h-[320px] min-h-[290px] w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0a1428]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl md:h-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0a1428]/90 px-3.5 py-2.5 text-[10px]">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-300/85" />
+            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
+          </div>
+          <div className="flex min-w-0 flex-1 items-center justify-center">
+            <div className="flex max-w-[260px] items-center gap-1.5 truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] text-slate-300">
+              <Lock className="h-2.5 w-2.5 shrink-0 text-[#22d3ee]" />
+              <span className="truncate">
+                {project?.liveUrl ? project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '') : 'starry-book.local'}
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            {project?.liveUrl && (
+              <button
+                type="button"
+                onClick={() => setPreviewMode('live')}
+                className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-1 text-[9px] text-slate-200 transition hover:border-[#38bdf8]/50 hover:text-[#38bdf8]"
+              >
+                Live Site
+              </button>
+            )}
+            {project?.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 text-[#38bdf8] underline decoration-[#38bdf8]/35 underline-offset-2 hover:text-[#22d3ee]"
+              >
+                Open <ArrowUpRight className="h-3 w-3" />
+              </a>
+            )}
+          </div>
+        </div>
+        <div className="min-h-0 flex-1 p-2">
+          <StarryOpeningBook project={project} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-[340px] min-h-[300px] w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0a1428]/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_24px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl md:h-full">
+      {/* macOS-style browser chrome */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0a1428]/90 px-3.5 py-2.5 font-mono text-[9px] text-slate-300 sm:text-[10px]">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-300/85" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
+        </div>
+
+        <div className="flex min-w-0 flex-1 items-center justify-center">
+          <div className="flex max-w-[260px] items-center gap-1.5 truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-slate-200">
+            <Lock className="h-2.5 w-2.5 shrink-0 text-[#22d3ee]" />
+            <span className="truncate">{project.liveUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPreviewMode('book')}
+            className="rounded-md border border-white/10 bg-white/[0.05] px-2 py-1 text-[9px] text-slate-200 transition hover:border-[#a855f7]/50 hover:text-[#d8b4fe]"
+          >
+            3D Book Stage
+          </button>
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-1 text-[#38bdf8] underline decoration-[#38bdf8]/35 underline-offset-2 hover:text-[#22d3ee]"
+          >
+            Open site <ArrowUpRight className="h-3 w-3" />
+          </a>
+        </div>
+      </div>
+
+      <iframe
+        title={`${project.title} live website preview`}
+        src={project.liveUrl}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+        className="min-h-0 flex-1 border-0 bg-[#060d1c]"
+      />
     </div>
   );
 }
@@ -579,6 +647,7 @@ export default function RuntimeSwitcher({
   activeService: activeServiceProp,
   onServiceChange,
   forceVisible = false,
+  isActive = true,
 }) {
   const context = useScrollContext();
   const progress = progressProp ?? context.progress;
@@ -586,11 +655,11 @@ export default function RuntimeSwitcher({
   const activeService = activeServiceProp ?? internalService;
   const [androidIndex, setAndroidIndex] = useState(0);
   const [screenshotIndex, setScreenshotIndex] = useState(0);
+  const [failedImages, setFailedImages] = useState({});
 
   const sourceProjects = projectsProp ?? defaultProjects;
   const androidProjects = useMemo(
-    () =>
-      ANDROID_IDS.map((id) => sourceProjects.find((p) => p.id === id)).filter(Boolean),
+    () => ANDROID_IDS.map((id) => sourceProjects.find((p) => p.id === id)).filter(Boolean),
     [sourceProjects],
   );
   const webProject = useMemo(
@@ -600,13 +669,19 @@ export default function RuntimeSwitcher({
 
   if (!forceVisible && (progress < 0.85 || progress >= 0.94)) return null;
 
+  const isWebMode = activeService === 'web-deployments.service';
   const currentAndroid = androidProjects[androidIndex] ?? androidProjects[0];
   const currentScreenshots = currentAndroid?.screenshots?.length
     ? currentAndroid.screenshots
     : currentAndroid?.screenshot
       ? [currentAndroid.screenshot]
       : [];
-  const selectAndroidProject = (index) => { setAndroidIndex(index); setScreenshotIndex(0); };
+
+  const selectAndroidProject = (index) => {
+    setAndroidIndex(index);
+    setScreenshotIndex(0);
+  };
+
   const changeService = (serviceName) => {
     setInternalService(serviceName);
     onServiceChange?.(serviceName);
@@ -615,12 +690,14 @@ export default function RuntimeSwitcher({
   const renderAndroidMock = (project) => {
     if (!project) return null;
     const images = project.screenshots?.length ? project.screenshots : project.screenshot ? [project.screenshot] : [];
-    if (images.length) {
+    const activeSrc = images.length ? images[screenshotIndex % images.length] : null;
+    if (activeSrc && !failedImages[activeSrc]) {
       return (
         <img
-          src={images[screenshotIndex % images.length]}
+          src={activeSrc}
           alt={`${project.title} app screen ${screenshotIndex + 1}`}
-          className="h-full w-full bg-black object-cover object-center"
+          onError={() => setFailedImages((prev) => ({ ...prev, [activeSrc]: true }))}
+          className="h-full w-full bg-[#060d1c] object-cover object-center"
         />
       );
     }
@@ -632,52 +709,75 @@ export default function RuntimeSwitcher({
   return (
     <div
       aria-label="Runtime switcher"
-      className="flex h-full w-full flex-col overflow-hidden bg-terminal font-mono text-ink"
+      className={`flex h-full w-full flex-col overflow-hidden bg-[#0a1428]/60 font-mono text-slate-100 backdrop-blur-2xl ${
+        isActive ? 'pointer-events-auto' : 'pointer-events-none'
+      }`}
     >
-      {/* Service tab header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-400/15 bg-space/85 px-3 py-2 sm:px-5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {['android-runtime.service', 'web-deployments.service'].map((serviceName) => {
-            const active = activeService === serviceName;
-            return (
-              <button
-                key={serviceName}
-                type="button"
-                onClick={() => changeService(serviceName)}
-                className={`rounded-md border px-2.5 py-1 text-[10px] transition sm:text-[11px] ${
-                  active
-                    ? 'border-electric/60 bg-electric/15 text-electric'
-                    : 'border-zinc-400/20 bg-terminal text-muted hover:text-ink'
-                }`}
-              >
-                {serviceName}
-              </button>
-            );
-          })}
+      {/* Top Bar with Sliding Pill Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0a1428]/80 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] sm:px-5">
+        <div
+          role="tablist"
+          aria-label="Runtime environment switcher"
+          className="relative inline-grid grid-cols-2 rounded-full border border-white/10 bg-[#060d1c]/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+        >
+          {/* Sliding Pill */}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full border border-[#38bdf8]/45 bg-gradient-to-r from-[#38bdf8]/25 via-[#22d3ee]/20 to-[#a855f7]/25 shadow-[0_0_16px_rgba(56,189,248,0.22)] transition-transform duration-300 ease-out ${
+              isWebMode ? 'translate-x-full' : 'translate-x-0'
+            }`}
+          />
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isWebMode}
+            onClick={() => changeService('android-runtime.service')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold tracking-wider transition-colors sm:px-4 sm:text-[11px] ${
+              !isWebMode ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Smartphone className="h-3 w-3 text-[#22d3ee]" />
+            <span>ANDROID RUNTIME</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isWebMode}
+            onClick={() => changeService('web-deployments.service')}
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold tracking-wider transition-colors sm:px-4 sm:text-[11px] ${
+              isWebMode ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Globe className="h-3 w-3 text-[#a855f7]" />
+            <span>WEB RUNTIME</span>
+          </button>
         </div>
-        <span className="hidden items-center gap-1.5 text-[10px] text-terminalGreen sm:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-terminalGreen" />
+
+        <span className="hidden items-center gap-1.5 rounded-full border border-[#22d3ee]/30 bg-[#22d3ee]/10 px-2.5 py-0.5 text-[10px] text-[#22d3ee] sm:inline-flex">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#22d3ee] shadow-[0_0_8px_#22d3ee]" />
           active (running)
         </span>
       </div>
 
       {/* Active service body */}
       <div key={activeService} className="animate-runtime-swap min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
-        {activeService === 'android-runtime.service' ? (
-          <div className="grid h-full grid-cols-1 items-center gap-4 md:grid-cols-[1.1fr_1fr]">
+        {!isWebMode ? (
+          <div className="grid grid-cols-1 gap-4 md:h-full md:grid-cols-[1.1fr_0.9fr] md:items-center">
             {/* Left project description & carousel controls */}
-            <div className="flex flex-col justify-between space-y-3">
+            <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-white/10 bg-[#0a1428]/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl">
               <div>
-                <div className="flex items-center gap-2 text-[10px] tracking-[0.14em] text-electric">
+                <div className="flex items-center gap-2 text-[10px] tracking-[0.14em] text-[#38bdf8]">
                   <Smartphone className="h-3.5 w-3.5" />
                   ANDROID EMULATOR // {androidIndex + 1} OF {androidProjects.length}
                 </div>
 
-                <h2 className="mt-1.5 font-sans text-lg font-semibold text-ink sm:text-xl">
+                <h2 className="mt-2 font-sans text-lg font-semibold text-white sm:text-xl">
                   {currentAndroid?.title}
                 </h2>
 
-                <p className="mt-1.5 font-sans text-xs leading-relaxed text-muted sm:text-[13px]">
+                <p className="mt-1.5 font-sans text-xs leading-relaxed text-slate-300 sm:text-[13px]">
                   {currentAndroid?.description}
                 </p>
 
@@ -685,29 +785,41 @@ export default function RuntimeSwitcher({
                   {currentAndroid?.stack.map((item) => (
                     <span
                       key={item}
-                      className="rounded border border-zinc-400/20 bg-space/80 px-2 py-0.5 text-[10px] text-ink/90"
+                      className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-100"
                     >
                       {item}
                     </span>
                   ))}
                 </div>
+
                 <div className="mt-3 flex flex-wrap gap-3 font-mono text-[10px]">
-                  {currentAndroid?.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-200 underline decoration-zinc-600 underline-offset-2 hover:decoration-white">{link.label}<ArrowUpRight className="h-3 w-3" /></a>)}
+                  {currentAndroid?.links?.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#38bdf8] underline decoration-[#38bdf8]/35 underline-offset-2 transition hover:text-[#22d3ee]"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  ))}
                 </div>
               </div>
 
               {/* Carousel navigation */}
-              <div className="space-y-2 border-t border-zinc-400/15 pt-3">
+              <div className="space-y-2.5 border-t border-white/10 pt-3">
                 <div className="flex flex-wrap gap-1.5">
                   {androidProjects.map((proj, idx) => (
                     <button
                       key={proj.id}
                       type="button"
                       onClick={() => selectAndroidProject(idx)}
-                      className={`rounded-md border px-2.5 py-1 text-[10px] transition ${
+                      className={`rounded-lg border px-2.5 py-1 text-[10px] transition ${
                         idx === androidIndex
-                          ? 'border-terminalGreen/50 bg-terminalGreen/15 text-terminalGreen'
-                          : 'border-zinc-400/20 bg-space/60 text-muted hover:text-ink'
+                          ? 'border-[#22d3ee]/50 bg-[#22d3ee]/15 text-[#22d3ee] shadow-[0_0_14px_rgba(34,211,238,0.16)]'
+                          : 'border-white/10 bg-white/[0.03] text-slate-400 hover:border-white/25 hover:text-white'
                       }`}
                     >
                       {proj.title}
@@ -719,8 +831,10 @@ export default function RuntimeSwitcher({
                   <button
                     type="button"
                     aria-label="Previous Android preview"
-                    onClick={() => selectAndroidProject((androidIndex - 1 + androidProjects.length) % androidProjects.length)}
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-400/25 bg-space px-2.5 py-1 text-[10px] text-ink hover:border-electric/50"
+                    onClick={() =>
+                      selectAndroidProject((androidIndex - 1 + androidProjects.length) % androidProjects.length)
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[10px] text-slate-100 transition hover:border-[#38bdf8]/50 hover:text-[#38bdf8]"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Prev
@@ -729,7 +843,7 @@ export default function RuntimeSwitcher({
                     type="button"
                     aria-label="Next Android preview"
                     onClick={() => selectAndroidProject((androidIndex + 1) % androidProjects.length)}
-                    className="inline-flex items-center gap-1 rounded-md border border-zinc-400/25 bg-space px-2.5 py-1 text-[10px] text-ink hover:border-electric/50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[10px] text-slate-100 transition hover:border-[#38bdf8]/50 hover:text-[#38bdf8]"
                   >
                     Next
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -739,55 +853,95 @@ export default function RuntimeSwitcher({
             </div>
 
             {/* Right interactive phone bezel */}
-            <div className="flex h-full min-h-0 flex-col items-center justify-center gap-2">
-              <div className="relative h-[min(72vh,620px)] max-h-full max-w-full aspect-[0.48] w-auto overflow-hidden rounded-[30px] border-[3px] border-zinc-500/45 bg-black p-1.5 shadow-[0_0_30px_rgba(255,255,255,0.08)]">
-                <div className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-zinc-700" aria-hidden="true" />
-                <div className="h-[calc(100%-10px)] w-full overflow-hidden rounded-[18px] border border-zinc-400/15">
+            <div className="flex flex-col items-center justify-center gap-2.5 py-1 md:h-full md:min-h-0 md:py-0">
+              <div className="relative mx-auto h-[320px] w-[154px] shrink-0 overflow-hidden rounded-[30px] border-[3px] border-white/20 bg-[#060d1c] p-1.5 shadow-[0_0_40px_rgba(56,189,248,0.14),inset_0_1px_0_rgba(255,255,255,0.25)] sm:h-[360px] sm:w-[174px] md:h-[min(52vh,440px)] md:w-[calc(min(52vh,440px)*0.48)]">
+                <div className="mx-auto mb-1.5 h-1.5 w-12 rounded-full bg-white/20" aria-hidden="true" />
+                <div className="h-[calc(100%-12px)] w-full overflow-hidden rounded-[22px] border border-white/10">
                   {renderAndroidMock(currentAndroid)}
                 </div>
               </div>
-              {currentScreenshots.length > 1 && <div className="flex items-center gap-2 font-mono text-[9px] text-zinc-400">
-                <button type="button" aria-label="Previous app screenshot" onClick={() => setScreenshotIndex((index) => (index - 1 + currentScreenshots.length) % currentScreenshots.length)} className="rounded border border-zinc-700 px-2 py-1 hover:border-white">‹</button>
-                <span>SCREEN {screenshotIndex + 1} / {currentScreenshots.length}</span>
-                <button type="button" aria-label="Next app screenshot" onClick={() => setScreenshotIndex((index) => (index + 1) % currentScreenshots.length)} className="rounded border border-zinc-700 px-2 py-1 hover:border-white">›</button>
-              </div>}
+
+              {currentScreenshots.length > 1 && (
+                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#0a1428]/70 px-3 py-1 font-mono text-[9px] text-slate-300 backdrop-blur-md">
+                  <button
+                    type="button"
+                    aria-label="Previous app screenshot"
+                    onClick={() =>
+                      setScreenshotIndex((index) => (index - 1 + currentScreenshots.length) % currentScreenshots.length)
+                    }
+                    className="rounded px-1.5 py-0.5 text-slate-200 hover:bg-white/10 hover:text-[#38bdf8]"
+                  >
+                    ‹
+                  </button>
+                  <span className="tabular-nums">
+                    SCREEN {screenshotIndex + 1} / {currentScreenshots.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next app screenshot"
+                    onClick={() => setScreenshotIndex((index) => (index + 1) % currentScreenshots.length)}
+                    className="rounded px-1.5 py-0.5 text-slate-200 hover:bg-white/10 hover:text-[#38bdf8]"
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         ) : (
-          <div className="grid h-full grid-cols-1 gap-4 md:grid-cols-[0.8fr_1.4fr]">
-            <div className="flex flex-col justify-between space-y-3">
+          <div className="grid h-full grid-cols-1 gap-4 md:grid-cols-[0.82fr_1.38fr]">
+            <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-white/10 bg-[#0a1428]/60 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl">
               <div>
-                <div className="text-[10px] tracking-[0.14em] text-zinc-300">
+                <div className="text-[10px] tracking-[0.14em] text-[#a855f7]">
                   WEB DEPLOYMENT // VERCEL + SUPABASE
                 </div>
-                <h2 className="mt-1.5 font-sans text-lg font-semibold text-ink sm:text-xl">
+                <h2 className="mt-2 font-sans text-lg font-semibold text-white sm:text-xl">
                   {webProject.title}
                 </h2>
-                <p className="mt-1.5 font-sans text-xs leading-relaxed text-muted sm:text-[13px]">
+                <p className="mt-1.5 font-sans text-xs leading-relaxed text-slate-300 sm:text-[13px]">
                   {webProject.description}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {webProject.stack.map((item) => (
                     <span
                       key={item}
-                      className="rounded border border-zinc-600/50 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-100"
+                      className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-100"
                     >
                       {item}
                     </span>
                   ))}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-3 font-mono text-[10px]">
-                  {webProject.links?.map((link) => <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-200 underline decoration-zinc-600 underline-offset-2 hover:decoration-white">{link.label}<ArrowUpRight className="h-3 w-3" /></a>)}
-                  <a href={PROFILE_CONFIG.previousPortfolioUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-zinc-400 underline decoration-zinc-700 underline-offset-2 hover:text-white hover:decoration-white">Previous portfolio<ArrowUpRight className="h-3 w-3" /></a>
+                  {webProject.links?.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#38bdf8] underline decoration-[#38bdf8]/35 underline-offset-2 transition hover:text-[#22d3ee]"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="h-3 w-3" />
+                    </a>
+                  ))}
+                  <a
+                    href={PROFILE_CONFIG.previousPortfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-slate-300 underline decoration-white/25 underline-offset-2 hover:text-white"
+                  >
+                    Previous portfolio
+                    <ArrowUpRight className="h-3 w-3" />
+                  </a>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-zinc-400/15 bg-space/70 p-2.5 text-[10px] text-muted">
-                Interactive 3D opening-book preview rendered natively in React &amp; Tailwind CSS.
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-[10px] text-slate-300">
+                macOS web preview frame with live Vercel site embedding &amp; native 3D opening-book toggle.
               </div>
             </div>
 
-            <LiveWebsitePreview project={webProject} />
+            <MacWebFrame project={webProject} />
           </div>
         )}
       </div>

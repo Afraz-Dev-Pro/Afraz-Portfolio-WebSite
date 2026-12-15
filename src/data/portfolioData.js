@@ -2,7 +2,7 @@ export const PROFILE_CONFIG = {
   name: 'Afraz Ahamed',
   location: 'Kolkata, West Bengal, India',
   education: 'B.Tech CSE (IoT, Cybersecurity & Blockchain), Heritage Institute of Technology, Kolkata',
-  coreStack: ['C', 'Kotlin', 'Jetpack Compose', 'React', 'JavaScript/TypeScript', 'Linux CLI', 'Supabase', 'Firebase', 'Git/GitHub', 'Three.js', 'GSAP'],
+  coreStack: ['C', 'Kotlin', 'Jetpack Compose', 'React', 'JavaScript/TypeScript', 'Linux CLI', 'Supabase', 'Firebase', 'Git/GitHub', 'GSAP'],
   email: 'TODO: replace email',
   socials: {
     github: 'https://github.com/Afraz-Dev-Pro',

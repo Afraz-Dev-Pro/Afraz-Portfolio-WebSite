@@ -1,12 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
 const ScrollContext = createContext(null);
 
 function computeAct(next) {
   if (next < 0.15) return 1;
-  if (next < 0.75) return 2;
-  if (next < 0.88) return 3;
-  return 4;
+  if (next < 0.45) return 2;
+  if (next < 0.60) return 3;
+  if (next < 0.75) return 4;
+  if (next < 0.85) return 5;
+  if (next < 0.94) return 6;
+  return 7;
 }
 
 export function ScrollProvider({ children }) {
@@ -21,25 +24,6 @@ export function ScrollProvider({ children }) {
     setProgress(next);
     setActiveAct(computeAct(next));
   }, []);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        syncProgress(window.scrollY / maxScroll);
-      });
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [syncProgress]);
 
   const scrollToProgress = useCallback((target) => {
     const clamped = Math.min(1, Math.max(0, Number(target) || 0));
